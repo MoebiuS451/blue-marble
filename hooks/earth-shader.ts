@@ -120,18 +120,27 @@ function camera(idx: number, ph: number, dur: number) {
   const back = vec3(cos(pitch) * sin(yaw), sin(pitch), cos(pitch) * cos(yaw))
   const right = vec3(normalize(vec3(back.z, 0, -back.x)))
   const up = vec3(cross(back, right))
-  const ro = vec3(back * cam.x)
-  const target = vec3(right * aim.x + up * aim.y + back * aim.z)
+  // Earth size: the camera moves back (or in) until the Earth's apparent radius is
+  // `scale` times the one framed, with the lens unchanged, so the globe shrinks
+  // without the stretch of a wide angle. The aim point moves with it, so the
+  // Earth keeps its place in the frame. The limb sequence is left as framed.
+  const s = abs(idx - 3) < 0.5 ? 1 : clamp(v.scale, 0.2, 1.2)
+  const tan0 = 1 / sqrt(max(cam.x * cam.x - 1, 0.0001))
+  const tan1 = tan0 * s
+  const d = sqrt(1 + tan1 * tan1) / tan1
+  const k = d / cam.x
+  const ro = vec3(back * d)
+  const target = vec3(right * (aim.x * k) + up * (aim.y * k) + back * aim.z)
   const fwd = vec3(normalize(vec3(target - ro)))
   const uc = vec3(normalize(cross(right, fwd)))
   const rc = vec3(cross(fwd, uc))
-  const sp = sunp.y + sunp.z * ph
+  // Sunrise: the Sun's height is set against the Earth's apparent size, so it
+  // still climbs out from behind the limb on a smaller Earth.
+  const rise = abs(idx - 5) < 0.5 ? atan(tan1, 1) / atan(tan0, 1) : 1
+  const sp = (sunp.y + sunp.z * ph) * rise
   const L = vec3(normalize(vec3(back * (cos(sp) * cos(sunp.x)) + right * (cos(sp) * sin(sunp.x)) + up * sin(sp))))
   const spin = aim.w * 0.01745 + sunp.w * ph + time * 0.002
-  // A smaller scale widens the field of view: the same framing, a smaller Earth
-  // Except the limb sequence, where the Earth overfills the frame anyway: widening
-  // the view there only bends the horizon (fisheye).
-  const th = cam.w / (abs(idx - 3) < 0.5 ? 1 : max(v.scale, 0.2))
+  const th = cam.w
   // Once the Earth is narrower than 1.5 times the conversation column (taken from
   // the prompt box's edges), its centre moves onto the column's left or right
   // edge, a side drawn at random for each sequence; larger, it stays as framed.
