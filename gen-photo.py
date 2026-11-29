@@ -30,6 +30,14 @@ unit = 360 / W
 SMOOTH = int(sys.argv[5]) if len(sys.argv) > 5 else 5
 LAND = sys.argv[6] if len(sys.argv) > 6 else None
 OCEAN = (10, 30, 66)
+# The map is stored at 15% of its brightness: alone on screen (the moment before the shader
+# takes over, or under Reduce Motion) it reads as a faint silhouette on black, not a
+# full-screen map. The shader brightens it back (earth-shader.ts, MAP_GAIN).
+DIM = 0.15
+
+
+def hexof(rgb):
+    return '#%02x%02x%02x' % tuple(int(round(c * DIM)) for c in rgb)
 ICE = (236, 240, 244)
 
 
@@ -164,14 +172,14 @@ bled = np.where(sea & (dist > 6), 1, bled)
 coast = contours(fine_land, 1.0, unit / 2)
 layers = []
 for r in range(2, K):
-    col = '#%02x%02x%02x' % tuple(pal[order[r]])
+    col = hexof(pal[order[r]])
     layers.append(f'<path fill="{col}" fill-rule="evenodd" d="{contours(bled >= r)}"/>')
 
-base = '#%02x%02x%02x' % tuple(pal[order[1]])
+base = hexof(pal[order[1]])
 svg = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180" preserveAspectRatio="none">'
-    '<defs><filter id="b" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="0.45"/></filter>'
-    f'<filter id="s" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="0.12"/></filter>'
+    '<defs><filter id="b" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0.45"/></filter>'
+    f'<filter id="s" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="0.12"/></filter>'
     f'<mask id="k"><path fill="#fff" fill-rule="evenodd" filter="url(#s)" d="{coast}"/></mask></defs>'
     f'<g mask="url(#k)"><rect width="360" height="180" fill="{base}"/><g filter="url(#b)">'
     + ''.join(layers)

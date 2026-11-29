@@ -83,7 +83,7 @@ void main(){
     float lon=atan(ne.x,ne.z), lat=atan(ne.y,length(ne.xz));
     vec2 uv=vec2(lon/6.2832+0.5,lat/3.1416+0.5);
     vec4 mapc=texture2D(map,vec2(uv.x,1.-uv.y)); float land=smoothstep(0.15,0.85,mapc.a);
-    vec3 alb=min(mapc.rgb,1.); vec3 albQ=alb*alb;
+    vec3 alb=min(mapc.rgb/0.15,1.); vec3 albQ=alb*alb;
     vec3 albL=max(mix(vec3(dot(albQ,vec3(0.2126,0.7152,0.0722))),albQ,1.25),0.);
     float fy=noise(ne*90.)*0.6+noise(ne*240.+3.3)*0.4;
     vec3 tex=mix(vec3(0.004,0.018,0.055),albL*(0.8+0.4*fy),land);

@@ -62,7 +62,7 @@ planet turns to ice: one cold blue scale instead of its colours. It thaws at the
 
 The Claude desktop app with a GPU that plays theme shaders: the shader costs about 9 ms a frame at 30 fps on a
 fast GPU. On a weak GPU, under Reduce Motion, or where shaders are off, the app shows the flat world map
-instead. Not available on mobile: the Claude mobile apps do not install plugins.
+instead, as a faint dark silhouette. Not available on mobile: the Claude mobile apps do not install plugins.
 
 ## What the mod changes
 

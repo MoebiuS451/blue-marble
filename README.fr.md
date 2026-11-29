@@ -77,6 +77,8 @@ Dans les cas suivants, l'app affiche la carte du monde à plat :
 - option « Réduire les animations » activée ;
 - shaders désactivés.
 
+La carte y apparaît en silhouette sombre : c'est aussi ce qu'on entrevoit une fraction de seconde à l'ouverture d'un fil, avant que le globe démarre.
+
 Indisponible sur mobile : les apps Claude pour mobile n'installent pas de plugin.
 
 ## Ce que le mod modifie

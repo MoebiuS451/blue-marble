@@ -286,7 +286,9 @@ const earth = picture(px => {
     // The map is land only: its alpha is the coastline, the sea is painted here
     const mapc = vec4(scene.sample(uv))
     const land = smoothstep(0.15, 0.85, mapc.a)
-    const alb = vec3(min(vec3(mapc.rgb / max(mapc.a, 0.02)), 1))
+    // The map is stored at 15% brightness (gen-photo.py, DIM) so it never flashes up
+    // full screen before the shader starts: brighten it back here.
+    const alb = vec3(min(vec3(mapc.rgb / max(mapc.a, 0.02) / 0.15), 1))
     const albQ = vec3(alb * alb)
     const albL = vec3(max(vec3(mix(vec3(dot(albQ, vec3(0.2126, 0.7152, 0.0722))), albQ, 1.2)), 0))
     const fine = vec2(detailMap.sample(uv).rg)
