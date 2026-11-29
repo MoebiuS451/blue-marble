@@ -29,6 +29,7 @@ float h3(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.
 float noise(vec3 p){ vec3 i=floor(p), f=p-i, u=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),u.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),u.x),u.y),
              mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),u.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),u.x),u.y),u.z); }
+float starAt(vec2 p){ float r=h3(vec3(p,3.)); return r>0.99985?0.15+0.85*pow((r-0.99985)/0.00015,2.):0.; }
 vec4 sh(int k){ for(int i=0;i<24;i++){ if(i==k) return S[i]; } return vec4(0); }
 vec2 cloudAt(vec3 ne, float lat){
   float al=abs(lat);

@@ -77,6 +77,11 @@ function cross(a: V3, b: V3): V3 {
   return vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
 }
 
+// A star's brightness at a pixel: about one pixel in seven thousand, most faint.
+function starAt(x: number, y: number): number {
+  const r = unsigned(hash(int(int(x) * 7919 + int(y) * 104729))) / 4294967296
+  return r > 0.99985 ? 0.15 + 0.85 * pow((r - 0.99985) / 0.00015, 2) : 0
+}
 // Turns a direction by an angle about an axis (Rodrigues).
 function turn(p: V3, ax: V3, a: number): V3 {
   const c = cos(a)
@@ -378,10 +383,12 @@ const earth = picture(px => {
       col = vec3(vec3(0.9, 0.88, 0.84) * maria * (max(dot(mn, L), 0) * 1.3 + 0.006))
     }
 
-    // Faint stars, fixed to the screen
-    const cell = vec2(floor(px.point / 2.5))
-    const sr = unsigned(hash(int(int(cell.x) * 7919 + int(cell.y) * 104729))) / 4294967296
-    const star = sr > 0.9978 ? pow((sr - 0.9978) / 0.0022, 3) * 0.6 : 0
+    // Faint stars, fixed to the screen, on real pixels: most are one pixel; the
+    // brighter ones are a cross, a light centre and its four neighbours dimmer.
+    const pc0 = vec2(floor(px.pixel))
+    let star = starAt(pc0.x, pc0.y)
+    const nb = max(max(starAt(pc0.x + 1, pc0.y), starAt(pc0.x - 1, pc0.y)), max(starAt(pc0.x, pc0.y + 1), starAt(pc0.x, pc0.y - 1)))
+    star = max(star, nb > 0.45 ? nb * 0.3 : 0)
     col = vec3(col + star * starsOn * (1 - min(length(col) * 4, 1)))
   }
 
