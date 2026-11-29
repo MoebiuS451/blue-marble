@@ -1,7 +1,7 @@
 {
   "name": "blue-marble",
-  "version": "0.1.8",
-  "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme.",
+  "version": "0.1.9",
+  "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007).",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
   "userConfig": {

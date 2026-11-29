@@ -13,8 +13,8 @@ through black: **glint, disc, quarter, limb, night, sunrise**. The conversation 
 Move the pointer over the globe and a thunderstorm follows it, lightning flickering inside the clouds. Click
 and a cyclone winds up round a clear eye, then unwinds over half a minute; up to four live at once.
 
-Inspired by the Earth music visualizer that shipped with the PlayStation 3 in 2007, which used NASA's Blue
-Marble imagery. This is an independent work: no image, code or name from it.
+An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the PlayStation 3 (firmware 2.10,
+2007), which used NASA's Blue Marble imagery. This is an independent work: no image or code from it.
 
 ## Install
 

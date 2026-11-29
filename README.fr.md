@@ -18,8 +18,8 @@ sunrise**. La conversation s'affiche sur un verre sombre par-dessus.
 Le pointeur promène un orage sur le globe, avec des éclairs qui s'allument dans les nuages. Un clic fait naître
 un cyclone autour d'un œil dégagé, qui se défait en une demi-minute ; jusqu'à quatre peuvent coexister.
 
-Inspiré du visualiseur musical Terre livré avec la PlayStation 3 en 2007, qui s'appuyait sur l'imagerie NASA
-Blue Marble. Œuvre indépendante : rien n'en est repris, ni image, ni code, ni nom.
+Hommage indirect à Gaia, le visualiseur musical Terre réalisé par Q-Games pour la PlayStation 3 (firmware 2.10,
+2007), qui s'appuyait sur l'imagerie NASA Blue Marble. Œuvre indépendante : rien n'en est repris, ni image, ni code.
 
 ## Installation
 
