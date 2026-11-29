@@ -1,0 +1,6 @@
+{
+  "name": "blue-marble",
+  "description": "Marketplace for the blue-marble plugin: the Earth seen from orbit behind the Claude desktop app, with storms under the pointer.",
+  "owner": { "name": "MoebiuS451" },
+  "plugins": [{ "name": "blue-marble", "source": "./" }]
+}

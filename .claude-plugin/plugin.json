@@ -1,0 +1,83 @@
+{
+  "name": "blue-marble",
+  "version": "0.1.4",
+  "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, city lights and six slow camera sequences, under a dark glass theme.",
+  "author": { "name": "Olivier BERTHIER Msc" },
+  "license": "MIT",
+  "userConfig": {
+    "palette": {
+      "type": "string",
+      "title": "Palette",
+      "description": "limb: blue-black, cool white text, atmosphere-blue accent. terminator: warmer, sunrise-amber accent, serif headings. mission: neutral graphite, mono headings, the Earth carries the color.",
+      "options": ["limb", "terminator", "mission"],
+      "default": "limb"
+    },
+    "sequence": {
+      "type": "string",
+      "title": "Sequence",
+      "description": "cycle plays the six sequences in turn; or hold one: glint, disc, quarter, limb, night, sunrise.",
+      "options": ["cycle", "glint", "disc", "quarter", "limb", "night", "sunrise"],
+      "default": "cycle"
+    },
+    "pace": {
+      "type": "string",
+      "title": "Pace",
+      "description": "How long each sequence lasts: slow (~80 s), normal (~48 s), fast (~30 s).",
+      "options": ["slow", "normal", "fast"],
+      "default": "normal"
+    },
+    "clouds": {
+      "type": "string",
+      "title": "Clouds",
+      "description": "Cloud cover.",
+      "options": ["none", "light", "normal", "heavy"],
+      "default": "normal"
+    },
+    "glow": {
+      "type": "string",
+      "title": "Glow",
+      "description": "Strength of the atmosphere, the sun glare and the lens flare.",
+      "options": ["soft", "normal", "strong"],
+      "default": "normal"
+    },
+    "lights": {
+      "type": "string",
+      "title": "City lights",
+      "description": "City lights on the night side.",
+      "options": ["off", "normal", "bright"],
+      "default": "normal"
+    },
+    "brightness": {
+      "type": "string",
+      "title": "Brightness",
+      "description": "Overall brightness of the Earth behind the conversation. Lower it if text is hard to read.",
+      "options": ["dim", "normal", "bright"],
+      "default": "normal"
+    },
+    "veil": {
+      "type": "string",
+      "title": "Glass",
+      "description": "How opaque the glass over the backdrop is: clear, normal, frosted.",
+      "options": ["clear", "normal", "frosted"],
+      "default": "normal"
+    },
+    "aurora": {
+      "type": "boolean",
+      "title": "Aurora",
+      "description": "An aurora round the north pole during the night sequence.",
+      "default": true
+    },
+    "pointer": {
+      "type": "boolean",
+      "title": "Pointer storms",
+      "description": "Thunderstorms and lightning follow the pointer over the globe; a click spins up a cyclone that lives about half a minute.",
+      "default": true
+    },
+    "stars": {
+      "type": "boolean",
+      "title": "Stars",
+      "description": "Faint stars in the black. The original visualizer showed none.",
+      "default": false
+    }
+  }
+}

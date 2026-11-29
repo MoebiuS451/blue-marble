@@ -1,0 +1,92 @@
+# Blue Marble
+
+*[Version française](README.fr.md)*
+
+![Four of the six sequences: sun glint, the whole disc, the night side with an aurora, sunrise](docs/preview.png)
+
+A Claude Code mod that puts the Earth, seen from orbit, behind the Claude desktop app. The globe is traced on
+the GPU pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of
+clouds that turn apart from the ground, small city lights and an aurora on the night side, the Moon, the Sun
+rising from behind the planet with its lens flare. Six slow camera sequences play in a loop, each fading
+through black: **glint, disc, quarter, limb, night, sunrise**. The conversation sits on dark glass over it.
+
+Move the pointer over the globe and a thunderstorm follows it, lightning flickering inside the clouds. Click
+and a cyclone winds up round a clear eye, then unwinds over half a minute; up to four live at once.
+
+Inspired by the Earth music visualizer that shipped with the PlayStation 3 in 2007, which used NASA's Blue
+Marble imagery. This is an independent work: no image, code or name from it.
+
+## Install
+
+In a terminal, with Claude Code 2.1.275 or later:
+
+```sh
+claude plugin marketplace add MoebiuS451/blue-marble
+claude plugin install blue-marble@blue-marble
+```
+
+Or, at the Claude Code prompt: `/plugin install blue-marble --marketplace MoebiuS451/blue-marble`.
+
+Then start a new session in the Claude desktop app. Another theme mod that draws the backdrop (such as
+matrix-rain) competes with this one: disable it first.
+
+Updates: a third-party marketplace does not update itself by default. Turn it on with `"autoUpdate": true`
+on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUPDATER=1`, and
+`"env": { "FORCE_AUTOUPDATE_PLUGINS": "1" }` in `~/.claude/settings.json` restores plugin updates. Or run
+`claude plugin marketplace update blue-marble` by hand.
+
+## Settings
+
+`claude plugin configure blue-marble@blue-marble`, or the app's plugin settings.
+
+| Setting | Values | Default | Effect |
+| --- | --- | --- | --- |
+| `palette` | `limb`, `terminator`, `mission` | `limb` | Interface colors: atmosphere blue; sunrise amber with serif headings; neutral graphite with mono headings |
+| `sequence` | `cycle`, `glint`, `disc`, `quarter`, `limb`, `night`, `sunrise` | `cycle` | Play all six in turn, or hold one |
+| `pace` | `slow`, `normal`, `fast` | `normal` | About 80, 48 or 30 seconds a sequence |
+| `clouds` | `none`, `light`, `normal`, `heavy` | `normal` | Cloud cover |
+| `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphere, sun glare, lens flare |
+| `lights` | `off`, `normal`, `bright` | `normal` | City lights on the night side |
+| `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
+| `veil` | `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
+| `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
+| `aurora` | `true`, `false` | `true` | Aurora during the night sequence |
+| `stars` | `true`, `false` | `false` | Faint stars (the original showed none) |
+
+## Requirements
+
+The Claude desktop app with a GPU that plays theme shaders: the shader costs about 9 ms a frame at 30 fps on a
+fast GPU. On a weak GPU, under Reduce Motion, or where shaders are off, the app shows the flat world map
+instead. Not available on mobile: the Claude mobile apps do not install plugins.
+
+## What the mod changes
+
+| Hook | Effect |
+| --- | --- |
+| `session.start` | Sets the theme: colors, message styles, the glass over the backdrop |
+| `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |
+
+No network access, no file access, no process, no state kept between sessions.
+
+## How it is made
+
+The app's backdrop takes no bitmap: only pure-vector SVG (at most 131 072 characters) and a shader that can
+read that SVG. So the land is NASA's Blue Marble Next Generation mosaic, posterized to a few colors and traced
+to vector layers (`gen-photo.py`), cut along Natural Earth 1:50m coastlines; the sea is left transparent and
+painted by the shader, which wraps the map on a sphere. Clouds, lightning and cyclones are procedural.
+
+- `hooks/earth-shader.ts`: the shader (TypeScript against `claude-code/shader`).
+- `hooks/register.tsx`: the theme and the backdrop.
+- `hooks/scene.ts`: the generated map; `docs/map-preview.svg` is the same map, to look at.
+- `gen-photo.py`: builds the map (Pillow, NumPy, SciPy, scikit-image).
+- `gen-cities.mjs`: packs the city table of the shader.
+- `tools/preview.html`, `tools/shoot.ps1`: a WebGL copy of the shader to render frames outside the app.
+
+## Credits and licence
+
+- Land imagery: NASA Earth Observatory, *Blue Marble: Next Generation* (July 2004), public domain.
+- Coastlines: [Natural Earth](https://www.naturalearthdata.com/) 1:50m land, public domain, read from the
+  [world-atlas](https://github.com/topojson/world-atlas) TopoJSON.
+- `hooks/make-colors.js`: color helper from the Claude Code plugin-authoring skill.
+
+Code: MIT, © Olivier BERTHIER Msc.
