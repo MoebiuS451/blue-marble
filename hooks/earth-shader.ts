@@ -129,7 +129,9 @@ function camera(idx: number, ph: number, dur: number) {
   const L = vec3(normalize(vec3(back * (cos(sp) * cos(sunp.x)) + right * (cos(sp) * sin(sunp.x)) + up * sin(sp))))
   const spin = aim.w * 0.01745 + sunp.w * ph + time * 0.002
   // A smaller scale widens the field of view: the same framing, a smaller Earth
-  const th = cam.w / max(v.scale, 0.2)
+  // Except the limb sequence, where the Earth overfills the frame anyway: widening
+  // the view there only bends the horizon (fisheye).
+  const th = cam.w / (abs(idx - 3) < 0.5 ? 1 : max(v.scale, 0.2))
   // Once the Earth is narrower than 1.5 times the conversation column (taken from
   // the prompt box's edges), its centre moves onto the column's left or right
   // edge, a side drawn at random for each sequence; larger, it stays as framed.
