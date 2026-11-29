@@ -1,7 +1,7 @@
 {
   "name": "blue-marble",
-  "version": "0.1.4",
-  "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, city lights and six slow camera sequences, under a dark glass theme.",
+  "version": "0.1.5",
+  "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme.",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
   "userConfig": {
@@ -40,11 +40,11 @@
       "options": ["soft", "normal", "strong"],
       "default": "normal"
     },
-    "lights": {
+    "nightglow": {
       "type": "string",
-      "title": "City lights",
-      "description": "City lights on the night side.",
-      "options": ["off", "normal", "bright"],
+      "title": "Night glow",
+      "description": "A faint cold phosphorescence in the clouds on the night side.",
+      "options": ["off", "soft", "normal", "bright"],
       "default": "normal"
     },
     "brightness": {

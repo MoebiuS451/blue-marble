@@ -115,7 +115,7 @@ const SEQUENCE: Record<string, number> = { cycle: 0, glint: 1, disc: 2, quarter:
 const PACE: Record<string, number> = { slow: 0.6, normal: 1, fast: 1.6 }
 const CLOUDS: Record<string, number> = { none: 0, light: 0.6, normal: 1, heavy: 1.35 }
 const GLOW: Record<string, number> = { soft: 0.6, normal: 1, strong: 1.4 }
-const LIGHTS: Record<string, number> = { off: 0, normal: 1, bright: 1.45 }
+const NIGHTGLOW: Record<string, number> = { off: 0, soft: 0.6, normal: 1, bright: 1.5 }
 const BRIGHTNESS: Record<string, number> = { dim: 0.45, normal: 0.62, bright: 0.85 }
 const VEIL: Record<string, number> = { clear: 0.45, normal: 0.62, frosted: 0.78 }
 
@@ -131,7 +131,7 @@ export const register: Register = (on, options) => {
     pace: pick(PACE, options.pace, 1),
     clouds: pick(CLOUDS, options.clouds, 1),
     glow: pick(GLOW, options.glow, 1),
-    lights: pick(LIGHTS, options.lights, 1),
+    nightglow: pick(NIGHTGLOW, options.nightglow, 1),
     // Three switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer storms.
     extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4),
     exposure: pick(BRIGHTNESS, options.brightness, 0.62),

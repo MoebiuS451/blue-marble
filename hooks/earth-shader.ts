@@ -1,7 +1,7 @@
 // The Earth seen from orbit, on the GPU. A globe traced pixel by pixel (no mesh),
 // its land read from the vector map under the shader (`scene`, see gen-photo.py),
 // with a painted ocean, a scattering atmosphere, sun glint, two cloud layers that
-// turn on their own, city lights, an aurora, the Moon, the Sun and its flare.
+// turn on their own, a faint glow in the night clouds, an aurora, the Moon, the Sun and its flare.
 // Six camera sequences play in a loop, each fading in and out of black.
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
 import {
@@ -16,7 +16,7 @@ const v = values({
   pace: [0.5, 2],     // sequence speed
   clouds: [0, 1.5],   // cloud cover
   glow: [0, 1.5],     // atmosphere, sun glare, lens flare
-  lights: [0, 1.5],   // city lights
+  nightglow: [0, 1.5], // faint glow of the clouds on the night side
   extras: [0, 7],     // +1 stars, +2 aurora, +4 pointer storms
   exposure: [0.3, 1.2],
 })
@@ -25,7 +25,7 @@ const v = values({
 //   camera: distance, pitch, yaw drift over the sequence, tan(half field of view)
 //   aim:    look-at point in the orbit frame (right, up, back), longitude facing the camera (deg)
 //   sun:    yaw from behind the camera, pitch, pitch drift over the sequence, Earth spin over it
-//   extra:  lens flare, Moon, aurora, city light boost
+//   extra:  lens flare, Moon, aurora, night glow boost
 const SHOTS = table([
   // 1. Glint: close and oblique, the sun's reflection crossing the sea
   [2.0, 0.25, 0.2, 0.47], [0.45, 0.45, 0, -25], [0.35, 0.3, 0, 0.3], [0.35, 0, 0, 0],
@@ -35,55 +35,12 @@ const SHOTS = table([
   [3.1, 0.06, 0.15, 0.42], [-0.55, 0, 0, -95], [1.62, 0.12, 0, 0.35], [0.2, 0, 0, 0.6],
   // 4. Limb: skimming low over the horizon
   [1.15, 0, 0.3, 0.62], [0, 1.7, 0.09, 140], [0.9, 0.35, 0, 0.9], [0.15, 0, 0, 0],
-  // 5. Night: a thin crescent, city lights, aurora and the Moon
+  // 5. Night: a thin crescent, glowing clouds, aurora and the Moon
   [2.4, 0.5, 0.15, 0.47], [0.3, 0.25, 0, 20], [2.55, -0.05, 0, 0.3], [0.2, 1, 1, 1],
   // 6. Sunrise: the Sun climbs out from behind the limb
   [2.2, 0.1, 0.07, 0.51], [0, 1.15, 0, -60], [3.1416, 0.4, 0.26, 0.25], [1, 0, 0, 0.6],
 ])
 
-// Major cities, packed: ((lon + 180) * 200 + (lat + 90)) * 2 + big (gen-cities.mjs).
-const CITIES = table([
-  [128253, 126251, 123055, 118661],
-  [120643, 117427, 117825, 103039],
-  [101419, 107427, 108229, 99031],
-  [101845, 112609, 114969, 120611],
-  [84641, 73395, 83863, 87493],
-  [72285, 73079, 75083, 42663],
-  [25049, 37065, 32619, 53333],
-  [48911, 54935, 92653, 120630],
-  [115040, 113842, 117842, 115848],
-  [121464, 123072, 127050, 124248],
-  [128666, 123850, 115002, 114622],
-  [112986, 113782, 117366, 103406],
-  [104206, 103414, 101426, 104634],
-  [106232, 91030, 94230, 89846],
-  [85460, 99862, 103066, 105490],
-  [96694, 84300, 84680, 80684],
-  [77486, 78676, 75870, 77064],
-  [70660, 73062, 68658, 74284],
-  [79498, 81856, 82668, 79874],
-  [73454, 69048, 85412, 87798],
-  [86978, 78172, 77362, 83328],
-  [79312, 72192, 70590, 65410],
-  [75804, 87766, 40668, 42672],
-  [43864, 41458, 38648, 40232],
-  [34240, 33446, 30260, 27446],
-  [23456, 23476, 39064, 35070],
-  [36258, 32232, 31022, 39426],
-  [42590, 41356, 43714, 45400],
-  [54540, 52948, 58164, 51720],
-  [132512, 130104, 133326, 118516],
-  [142106, 99850, 104194, 110614],
-  [114204, 125066, 92286, 91892],
-  [88274, 92260, 87822, 101448],
-  [106236, 101818, 102634, 119844],
-  [119058, 120252, 117850, 117436],
-  [113430, 120240, 71486, 69886],
-  [77492, 83488, 77880, 77076],
-  [74272, 76288, 73882, 80270],
-  [86244, 86646, 70692, 82300],
-  [81466, 0, 0, 0],
-])
 
 function hash(n: Int): Int {
   let x = int(n)
@@ -180,38 +137,12 @@ function surface(ro: V3, rd: V3, spin: number) {
 
 const pointerOn = () => (v.extras >= 3.5 ? 1 : 0)
 
-// City lights, baked once into an equirectangular texture: a pin-sharp core per
-// city and a scatter of small towns around it, so it reads like the night side seen
-// from orbit, not like glowing blobs. Green: fixed fine detail for the land.
-const lightsMap = buffer({ size: [2048, 1024], once: true, filter: 'linear' }, p => {
-  const lon = (p.uv.x - 0.5) * 360
-  const lat = (p.uv.y - 0.5) * 180
-  const shrink = max(cos(lat * 0.01745), 0.2)
-  let core = 0
-  let region = 0
-  for (let i = 0; i < 40; i++) {
-    const row = CITIES.at(i)
-    for (const c of [row.x, row.y, row.z, row.w]) {
-      const big = mod(c, 2)
-      const rest = floor(c / 2)
-      const la = mod(rest, 200) - 90
-      const lo = floor(rest / 200) - 180
-      let dl = abs(lon - lo)
-      dl = min(dl, 360 - dl) * shrink
-      const dy = lat - la
-      const d2 = dl * dl + dy * dy
-      const on = c > 0 ? 1 : 0
-      const s = 0.1 + big * 0.12
-      core = core + exp(-d2 / (s * s)) * (0.45 + big * 0.55) * on
-      const r = 2.2 + big * 2.5
-      region = region + exp(-d2 / (r * r)) * (0.5 + big * 0.5) * on
-    }
-  }
+// Fixed fine detail (relief, texture) baked once: it breaks the flat map areas up
+// close and roughens the cloud edges.
+const detailMap = buffer({ size: [2048, 1024], once: true, filter: 'linear' }, p => {
   const d = vec3(dirOf(p.uv.x, p.uv.y))
-  const towns = smoothstep(0.62, 0.86, noise(vec3(d * 420))) * min(region, 1)
-  const grain = smoothstep(0.3, 0.8, noise(vec3(d * 300 + 7.7)))
   const detail = noise(vec3(d * 90)) * 0.6 + noise(vec3(d * 240 + 3.3)) * 0.4
-  return vec4(min(core * grain * 0.9 + towns * 0.35, 1), detail, 0, 1)
+  return vec4(0, detail, 0, 1)
 })
 
 // Clouds, redrawn each frame on an equirectangular texture far smaller than the
@@ -313,7 +244,7 @@ const earth = picture(px => {
     const alb = vec3(min(vec3(mapc.rgb / max(mapc.a, 0.02)), 1))
     const albQ = vec3(alb * alb)
     const albL = vec3(max(vec3(mix(vec3(dot(albQ, vec3(0.2126, 0.7152, 0.0722))), albQ, 1.2)), 0))
-    const fine = vec2(lightsMap.sample(uv).rg)
+    const fine = vec2(detailMap.sample(uv).rg)
     const sea = vec3(0.004, 0.017, 0.05)
     const tex = vec3(mix(sea, vec3(albL * (0.8 + 0.4 * fine.y)), land))
 
@@ -405,9 +336,11 @@ const earth = picture(px => {
     // Lightning, blue-white inside the clouds
     col = vec3(col + vec3(0.8, 0.86, 1.0) * flash * (0.25 + cover) * 1.4)
 
-    // Night side: city lights, small and warm, dimmed under clouds
-    const city = fine.x * land * night * (1 - cover * 0.85) * v.lights * (0.6 + fx.w)
-    col = vec3(col + vec3(1.0, 0.72, 0.4) * city * 0.8)
+    // Night side: the cloud veil keeps a faint cold phosphorescence, brighter on
+    // thick decks, breathing slowly (no city lights)
+    const breathe = 0.85 + 0.15 * sin(time * 0.4 + fine.y * 6)
+    const glowN = cover * (0.55 + 0.45 * deck) * night * breathe * v.nightglow * (0.7 + 0.5 * fx.w)
+    col = vec3(col + vec3(0.32, 0.55, 0.72) * glowN * 0.05)
 
     // Aurora: broken curtains round the north pole on the dark side
     const ring = lat - 1.15 - 0.04 * sin(lon * 3 + time * 0.05) - 0.02 * sin(lon * 11 - time * 0.08)
@@ -488,4 +421,4 @@ const earth = picture(px => {
   return vec4(out, 1)
 })
 
-export default shader({ fps: 30, passes: [lightsMap, cloudMap, storm, earth] })
+export default shader({ fps: 30, passes: [detailMap, cloudMap, storm, earth] })

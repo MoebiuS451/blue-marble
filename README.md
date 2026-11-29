@@ -6,7 +6,7 @@
 
 A Claude Code mod that puts the Earth, seen from orbit, behind the Claude desktop app. The globe is traced on
 the GPU pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of
-clouds that turn apart from the ground, small city lights and an aurora on the night side, the Moon, the Sun
+clouds that turn apart from the ground, a faint cold glow in the night clouds and an aurora, the Moon, the Sun
 rising from behind the planet with its lens flare. Six slow camera sequences play in a loop, each fading
 through black: **glint, disc, quarter, limb, night, sunrise**. The conversation sits on dark glass over it.
 
@@ -46,7 +46,7 @@ on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUP
 | `pace` | `slow`, `normal`, `fast` | `normal` | About 80, 48 or 30 seconds a sequence |
 | `clouds` | `none`, `light`, `normal`, `heavy` | `normal` | Cloud cover |
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphere, sun glare, lens flare |
-| `lights` | `off`, `normal`, `bright` | `normal` | City lights on the night side |
+| `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Faint phosphorescence of the clouds on the night side |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
 | `veil` | `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
 | `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
@@ -79,7 +79,6 @@ painted by the shader, which wraps the map on a sphere. Clouds, lightning and cy
 - `hooks/register.tsx`: the theme and the backdrop.
 - `hooks/scene.ts`: the generated map; `docs/map-preview.svg` is the same map, to look at.
 - `gen-photo.py`: builds the map (Pillow, NumPy, SciPy, scikit-image).
-- `gen-cities.mjs`: packs the city table of the shader.
 - `tools/preview.html`, `tools/shoot.ps1`: a WebGL copy of the shader to render frames outside the app.
 
 ## Credits and licence

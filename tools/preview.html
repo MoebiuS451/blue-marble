@@ -173,7 +173,7 @@ function go(img) {
   gl.uniform2f(u('size'), W, H); gl.uniform2f(u('ptr'), num('px', -1), num('py', -1))
   const shot = num('shot', 0), ph = num('ph', 0.5), dur = 48
   gl.uniform1f(u('time'), shot * dur + ph * dur); gl.uniform1f(u('ph'), ph); gl.uniform1f(u('idxf'), shot)
-  for (const [k, d] of [['clouds',1],['glow',1],['lights',1],['stars',0],['aurora',1],['exposure',0.62],['page',10]]) gl.uniform1f(u(k), num(k, d))
+  for (const [k, d] of [['clouds',1],['glow',1],['lights',0],['stars',0],['aurora',1],['exposure',0.62],['page',10]]) gl.uniform1f(u(k), num(k, d))
   gl.uniform4fv(u('S'), new Float32Array(SHOTS.flat())); gl.uniform4fv(u('C'), new Float32Array(CITIES.flat()))
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   document.title = 'done'

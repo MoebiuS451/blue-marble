@@ -9,7 +9,7 @@ calculé pixel par pixel sur le GPU :
 - une fine atmosphère au limbe ;
 - le reflet du soleil sur les océans ;
 - deux couches de nuages qui tournent indépendamment du sol ;
-- de petites lumières de villes et une aurore côté nuit ;
+- une légère phosphorescence des nuages et une aurore côté nuit ;
 - la Lune, et le Soleil qui se lève derrière la planète avec ses reflets d'objectif.
 
 Six séquences de caméra lentes s'enchaînent, chacune par un fondu au noir : **glint, disc, quarter, limb, night,
@@ -54,7 +54,7 @@ valeurs restent en anglais.
 | `pace` | `slow`, `normal`, `fast` | `normal` | Environ 80, 48 ou 30 secondes par séquence |
 | `clouds` | `none`, `light`, `normal`, `heavy` | `normal` | Couverture nuageuse |
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphère, éblouissement, reflets d'objectif |
-| `lights` | `off`, `normal`, `bright` | `normal` | Lumières des villes côté nuit |
+| `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Légère phosphorescence des nuages côté nuit |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposition de la Terre derrière le texte |
 | `veil` | `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
 | `pointer` | `true`, `false` | `true` | Orages sous le pointeur, cyclones au clic |
@@ -97,7 +97,6 @@ Les nuages, les éclairs et les cyclones sont procéduraux, c'est-à-dire calcul
 - `hooks/register.tsx` : le thème et le fond.
 - `hooks/scene.ts` : la carte générée ; `docs/map-preview.svg` est la même carte, à regarder.
 - `gen-photo.py` : construit la carte (Pillow, NumPy, SciPy, scikit-image).
-- `gen-cities.mjs` : compacte la table des villes du shader.
 - `tools/preview.html`, `tools/shoot.ps1` : copie WebGL du shader, pour rendre des images hors de l'app.
 
 ## Crédits et licence
