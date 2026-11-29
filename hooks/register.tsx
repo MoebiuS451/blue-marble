@@ -229,6 +229,19 @@ export const register: Register = (on, options) => {
       if (lastAt === undefined && typeof stored === 'number') {
         lastAt = stored
       }
+      // A thread the mod never saw a request in (older than the mod, or last used
+      // with another version) and that the app did not announce as resumed: its
+      // transcript's last write is its last activity. Only the file's time is read.
+      if (lastAt === undefined) {
+        try {
+          const { transcriptPath } = await $.session.info()
+          if (typeof transcriptPath === 'string' && transcriptPath !== '') {
+            lastAt = (await $.fs.stat(transcriptPath)).mtimeMs
+          }
+        } catch (error) {
+          $.ui.log(String(error), { to: 'debug' })
+        }
+      }
       // Housekeeping: forget sessions with no request for three days.
       for (const key of await $.store.keys()) {
         const at = key.startsWith('last:') ? await $.store.get(key) : undefined

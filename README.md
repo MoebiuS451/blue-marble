@@ -74,7 +74,7 @@ instead. Not available on mobile: the Claude mobile apps do not install plugins.
 | `classic.SessionStart` | On a resumed thread, reads how long since its last reply |
 | `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |
 
-No network access, no file access, no process. The only state kept is the time of each thread's last request, in the mod's own store, forgotten after three days.
+No network access, no process, no file read or written but one: for a thread the mod has no request time for, it reads the last-modified time (never the content) of that thread's own transcript, to tell a cold cache. The only state kept is the time of each thread's last request, in the mod's own store, forgotten after three days.
 
 ## How it is made
 

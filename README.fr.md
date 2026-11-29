@@ -89,7 +89,7 @@ Indisponible sur mobile : les apps Claude pour mobile n'installent pas de plugin
 | `classic.SessionStart` | Sur un fil repris, lit le temps écoulé depuis sa dernière réponse |
 | `ui.render` sur `Backdrop` | Dessine le shader du globe au-dessus de la carte vectorielle |
 
-Aucun accès réseau, aucun accès fichier, aucun processus lancé. Seule l'heure de la dernière requête de chaque fil est conservée, dans le stockage propre du mod, et oubliée après trois jours.
+Aucun accès réseau, aucun processus lancé, aucun fichier lu ni écrit sauf un cas : pour un fil dont il ne connaît pas l'heure de dernière requête, le mod lit l'heure de modification (jamais le contenu) du transcript de ce fil, pour savoir si le cache est froid. Seule l'heure de la dernière requête de chaque fil est conservée, dans le stockage propre du mod, et oubliée après trois jours.
 
 ## Fabrication
 
