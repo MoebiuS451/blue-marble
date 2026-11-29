@@ -134,13 +134,84 @@ export const register: Register = (on, options) => {
     clouds: pick(CLOUDS, options.clouds, 1),
     glow: pick(GLOW, options.glow, 1),
     nightglow: pick(NIGHTGLOW, options.nightglow, 1),
-    // Three switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer storms.
+    // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
+    // storms; +8 cold cache is added when drawing.
     extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4),
     exposure: pick(BRIGHTNESS, options.brightness, 0.62),
     scale: pick(SCALE, options.scale, 0.5),
   }
 
+  // Cold cache: no main-thread request for the cache's lifetime (1 h in the sessions
+  // observed), as in matrix-rain. The Earth then turns to ice. The last request's
+  // time is kept per session in $.store, so a thread reopened after a long pause
+  // shows cold at once.
+  const CACHE_TTL = 3_600_000
+  const KEEP = 3 * 86_400_000
+  let lastAt: number | undefined
+  let cold = 0
+  const flip = (next: number): boolean => {
+    const moved = next !== cold
+    cold = next
+    return moved
+  }
+
+  on('turn.step', async function* ($, e, next) {
+    if (e.agentId === undefined) {
+      lastAt = await $.clock.now()
+      if (flip(0)) {
+        $.ui.invalidate('ui.render')
+      }
+      try {
+        await $.store.set(`last:${await $.session.id()}`, lastAt)
+      } catch (error) {
+        $.ui.log(String(error), { to: 'debug' })
+      }
+    }
+    return yield* next(e)
+  })
+
+  // A resumed or forked thread: the app says how long since its last reply.
+  on('classic.SessionStart', async ($, e, next) => {
+    const r = await next(e)
+    try {
+      if ((e.source === 'resume' || e.source === 'fork') && typeof e.seconds_since_last_response === 'number') {
+        const now = await $.clock.now()
+        lastAt = now - e.seconds_since_last_response * 1000
+        if (flip(now - lastAt > CACHE_TTL ? 1 : 0)) {
+          $.ui.invalidate('ui.render')
+        }
+      }
+    } catch (error) {
+      $.ui.log(String(error), { to: 'debug' })
+    }
+    return r
+  }).catch(($, e, next) => next(e))
+
   on('session.start', async ($, e, next) => {
+    try {
+      const now = await $.clock.now()
+      const stored = await $.store.get(`last:${await $.session.id()}`)
+      if (lastAt === undefined && typeof stored === 'number') {
+        lastAt = stored
+      }
+      // Housekeeping: forget sessions with no request for three days.
+      for (const key of await $.store.keys()) {
+        const at = key.startsWith('last:') ? await $.store.get(key) : undefined
+        if (typeof at === 'number' && now - at > KEEP) {
+          await $.store.delete(key)
+        }
+      }
+      const check = async () => {
+        if (lastAt !== undefined && flip((await $.clock.now()) - lastAt > CACHE_TTL ? 1 : 0)) {
+          $.ui.invalidate('ui.render')
+        }
+      }
+      await check()
+      $.clock.every(30_000, () => void check())
+    } catch (error) {
+      $.ui.log(String(error))
+    }
+
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
@@ -168,7 +239,7 @@ export const register: Register = (on, options) => {
     // The shader wraps the map below on a globe; the flat map shows alone under
     // Reduce Motion, on an app without shaders, or when the shader is refused.
     return (
-      <Shader module="./earth-shader.ts" values={tuning}>
+      <Shader module="./earth-shader.ts" values={{ ...tuning, extras: tuning.extras + cold * 8 }}>
         <Svg source={EARTH_MAP} alt="A map of the Earth: deep blue oceans, green and sand-colored continents, white poles" />
       </Shader>
     )

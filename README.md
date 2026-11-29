@@ -51,6 +51,9 @@ on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUP
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence |
 | `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
 | `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
+
+When the prompt cache has gone cold (no request in the thread for an hour, the cache's lifetime), the whole
+planet turns to ice: one cold blue scale instead of its colours. It thaws at the next request.
 | `aurora` | `true`, `false` | `true` | Aurora during the night sequence |
 | `stars` | `true`, `false` | `false` | Faint stars (the original showed none) |
 
@@ -64,10 +67,12 @@ instead. Not available on mobile: the Claude mobile apps do not install plugins.
 
 | Hook | Effect |
 | --- | --- |
-| `session.start` | Sets the theme: colors, message styles, the glass over the backdrop |
+| `session.start` | Sets the theme: colors, message styles, the glass over the backdrop; reads the last request time kept for the thread |
+| `turn.step` | Notes the time of each main-thread request (cold-cache ice) in the mod's own store |
+| `classic.SessionStart` | On a resumed thread, reads how long since its last reply |
 | `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |
 
-No network access, no file access, no process, no state kept between sessions.
+No network access, no file access, no process. The only state kept is the time of each thread's last request, in the mod's own store, forgotten after three days.
 
 ## How it is made
 

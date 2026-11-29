@@ -59,6 +59,10 @@ valeurs restent en anglais.
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Taille de la Terre à l'écran : 1, ~0,7, 0,5, ~0,35, 0,25 du cadrage d'origine. Plus étroite que 1,5 fois la colonne de discussion, elle se centre sur le bord gauche ou droit de la colonne, au hasard à chaque séquence |
 | `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
 | `pointer` | `true`, `false` | `true` | Orages sous le pointeur, cyclones au clic |
+
+Quand le cache de prompt est froid (aucune requête dans le fil depuis une heure, sa durée de vie), toute la
+planète se change en glace : une seule gamme de bleu froid à la place de ses couleurs. Elle dégèle à la requête
+suivante.
 | `aurora` | `true`, `false` | `true` | Aurore pendant la séquence de nuit |
 | `stars` | `true`, `false` | `false` | Étoiles discrètes (l'original n'en montrait pas) |
 
@@ -78,10 +82,12 @@ Indisponible sur mobile : les apps Claude pour mobile n'installent pas de plugin
 
 | Hook | Effet |
 | --- | --- |
-| `session.start` | Pose le thème : couleurs, style des messages, verre au-dessus du fond |
+| `session.start` | Pose le thème : couleurs, style des messages, verre au-dessus du fond ; relit l'heure de la dernière requête du fil |
+| `turn.step` | Note l'heure de chaque requête du fil principal (glace du cache froid) dans le stockage propre du mod |
+| `classic.SessionStart` | Sur un fil repris, lit le temps écoulé depuis sa dernière réponse |
 | `ui.render` sur `Backdrop` | Dessine le shader du globe au-dessus de la carte vectorielle |
 
-Aucun accès réseau, aucun accès fichier, aucun processus lancé, rien de conservé entre les sessions.
+Aucun accès réseau, aucun accès fichier, aucun processus lancé. Seule l'heure de la dernière requête de chaque fil est conservée, dans le stockage propre du mod, et oubliée après trois jours.
 
 ## Fabrication
 

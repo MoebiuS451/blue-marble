@@ -17,7 +17,7 @@ const v = values({
   clouds: [0, 1.5],   // cloud cover
   glow: [0, 1.5],     // atmosphere, sun glare, lens flare
   nightglow: [0, 1.5], // faint glow of the clouds on the night side
-  extras: [0, 7],     // +1 stars, +2 aurora, +4 pointer storms
+  extras: [0, 15],    // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice)
   exposure: [0.3, 1.2],
   scale: [0.2, 1.2],  // size of the Earth on screen: 1 the framing as designed, 0.5 half
 })
@@ -177,7 +177,7 @@ function surface(ro: V3, rd: V3, spin: number) {
   return { n, ne, hit: disc > 0 && t > 0 ? 1 : 0, b }
 }
 
-const pointerOn = () => (v.extras >= 3.5 ? 1 : 0)
+const pointerOn = () => mod(floor(v.extras / 4), 2)
 
 // Fixed fine detail (relief, texture) baked once: it breaks the flat map areas up
 // close and roughens the cloud edges.
@@ -451,6 +451,13 @@ const earth = picture(px => {
     ghosts = vec3(ghosts + gtint * g)
   }
   col = vec3(col + (vec3(1.0, 0.9, 0.75) * rays + ghosts) * on)
+
+  // Cold cache: the whole planet freezes. Every colour goes to one icy blue scale,
+  // from deep navy in the shadows to a pale cyan white on the brightest clouds.
+  const coldOn = floor(v.extras / 8)
+  const lum = dot(col, vec3(0.2126, 0.7152, 0.0722))
+  const ice = vec3(mix(vec3(vec3(0.42, 0.68, 1.0) * lum * 1.15), vec3(vec3(0.86, 0.95, 1.0) * lum), smoothstep(0.25, 1.1, lum)))
+  col = vec3(mix(col, ice, coldOn))
 
   // Exposure, a gentle tone curve, back to display gamma, and the fade
   const exposed = vec3(col * v.exposure)
