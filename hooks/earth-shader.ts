@@ -5,19 +5,19 @@
 // Six camera sequences play in a loop, each fading in and out of black.
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
 import {
-  abs, atan, buffer, clamp, cos, dot, exp, floor, fract, int, length, max, min, mix, mod,
+  abs, atan, buffer, clamp, cos, dot, exp, floor, fract, fwidth, int, length, max, min, mix, mod,
   composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, table,
   time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 import type { Buffer, int as Int, vec2 as V2, vec3 as V3 } from 'claude-code/shader'
 
 const v = values({
-  shot: [0, 6],       // 0: cycle the sequences; 1-6: hold one
-  pace: [0.5, 2],     // sequence speed
+  play: [0, 20],      // sequence + 7 x pace: sequence 0 cycles, 1-6 holds one; pace 0 slow, 1 normal, 2 fast
+  fill: [0, 1.2],     // context against the thread's relaunch threshold (1 = threshold)
   clouds: [0, 1.5],   // cloud cover
   glow: [0, 1.5],     // atmosphere, sun glare, lens flare
   nightglow: [0, 1.5], // faint glow of the clouds on the night side
-  extras: [0, 15],    // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice)
+  extras: [0, 31],    // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice), +16 context gauge
   exposure: [0.3, 1.2],
   scale: [0.2, 1.2],  // size of the Earth on screen: 1 the framing as designed, 0.5 half
 })
@@ -102,9 +102,12 @@ function uvOf(ne: V3): V2 {
 
 // Which sequence plays, and how far into it.
 function seq(): V3 {
-  const hold = v.shot >= 0.5 ? 1 : 0
-  const dur = (48 / v.pace) * (hold > 0.5 ? 3 : 1)
-  const idx = hold > 0.5 ? clamp(floor(v.shot - 0.5), 0, 5) : mod(floor(time / dur), 6)
+  const shot = mod(floor(v.play + 0.5), 7)
+  const paceIdx = floor((v.play + 0.5) / 7)
+  const pace = paceIdx < 0.5 ? 0.6 : paceIdx < 1.5 ? 1 : 1.6
+  const hold = shot >= 0.5 ? 1 : 0
+  const dur = (48 / pace) * (hold > 0.5 ? 3 : 1)
+  const idx = hold > 0.5 ? clamp(shot - 1, 0, 5) : mod(floor(time / dur), 6)
   return vec3(idx, mod(time, dur) / dur, dur)
 }
 
@@ -454,10 +457,46 @@ const earth = picture(px => {
 
   // Cold cache: the whole planet freezes. Every colour goes to one icy blue scale,
   // from deep navy in the shadows to a pale cyan white on the brightest clouds.
-  const coldOn = floor(v.extras / 8)
+  const coldOn = mod(floor(v.extras / 8), 2)
   const lum = dot(col, vec3(0.2126, 0.7152, 0.0722))
   const ice = vec3(mix(vec3(vec3(0.42, 0.68, 1.0) * lum * 1.15), vec3(vec3(0.86, 0.95, 1.0) * lum), smoothstep(0.25, 1.1, lum)))
   col = vec3(mix(col, ice, coldOn))
+
+  // Context gauge: a thin orbit ring round the Earth, drawn as an arc that fills
+  // with the context, green to 60% of the relaunch threshold, amber to it, red
+  // past it. Past the threshold a second, outer lap fills up and both pulse
+  // slowly. The ring hides behind the globe and fades out when the camera is too
+  // close (limb). It keeps its colours on a frozen Earth.
+  const gaugeOn = mod(floor(v.extras / 16), 2)
+  const camD = length(ro)
+  const ringR = 1.38
+  const nrm = vec3(normalize(vec3(c.uc * 0.94 - c.fwd * 0.34)))
+  const den = dot(rd, nrm)
+  const tr = -dot(ro, nrm) / (abs(den) > 0.0001 ? den : 0.0001)
+  const rp = vec3(ro + rd * tr)
+  const rr = length(rp)
+  const bE = dot(ro, rd)
+  const tE = hit > 0.5 ? -bE - sqrt(max(bE * bE - (dot(ro, ro) - 1), 0)) : 100000
+  const front = tr > 0 && tr < tE ? 1 : 0
+  const e1 = vec3(normalize(vec3(c.rc - nrm * dot(c.rc, nrm))))
+  const e2 = vec3(cross(nrm, e1))
+  // 0 at the front-left of the ring, growing counterclockwise seen from above
+  const arc = fract(atan(dot(rp, e2), dot(rp, e1)) / 6.2832 + 0.75)
+  const fl = v.fill
+  const green = vec3(0.32, 0.86, 0.55)
+  const amber = vec3(1.0, 0.76, 0.28)
+  const red = vec3(1.0, 0.3, 0.22)
+  const gaugeTint = vec3(mix(vec3(mix(green, amber, smoothstep(0.55, 0.65, fl))), red, smoothstep(0.95, 1.0, fl)))
+  const pulse = fl >= 1 ? 0.75 + 0.25 * sin(time * 1.6) : 1
+  const aa = max(fwidth(rr), 0.0001)
+  const lap1 = (1 - smoothstep(aa * 0.7, aa * 1.7, abs(rr - ringR))) + exp(-abs(rr - ringR) / (aa * 5)) * 0.25
+  const lap2 = (1 - smoothstep(aa * 0.5, aa * 1.4, abs(rr - ringR * 1.05))) + exp(-abs(rr - ringR * 1.05) / (aa * 4)) * 0.2
+  const done1 = arc < min(fl, 1) ? 1 : 0
+  const done2 = arc < clamp((fl - 1) / 0.2, 0, 1) ? 1 : 0
+  // Only near the ring: far off, the ring's plane seen edge-on would smear a line
+  const near = rr < ringR * 1.25 && tr < camD + 3 ? 1 : 0
+  const ringShow = gaugeOn * front * near * smoothstep(1.7, 2.1, camD) * fade
+  col = vec3(col + (gaugeTint * (lap1 * mix(0.08, 0.9, done1) + lap2 * done2 * 0.8) * pulse + vec3(0.6, 0.7, 0.8) * lap1 * (1 - done1) * 0.06) * ringShow)
 
   // Exposure, a gentle tone curve, back to display gamma, and the fade
   const exposed = vec3(col * v.exposure)

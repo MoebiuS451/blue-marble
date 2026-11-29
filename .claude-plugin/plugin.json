@@ -1,6 +1,6 @@
 {
   "name": "blue-marble",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007).",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
@@ -72,6 +72,12 @@
       "type": "boolean",
       "title": "Aurora",
       "description": "An aurora round the north pole during the night sequence.",
+      "default": true
+    },
+    "gauge": {
+      "type": "boolean",
+      "title": "Context gauge",
+      "description": "A thin orbit ring round the Earth fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%): green, amber from 60%, red past it, with a second lap and a slow pulse.",
       "default": true
     },
     "pointer": {

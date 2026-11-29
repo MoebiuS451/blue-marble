@@ -50,6 +50,7 @@ on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUP
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence |
 | `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
+| `gauge` | `true`, `false` | `true` | Context gauge: a thin orbit ring that fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%); green, amber from 60%, red past it with a second lap and a slow pulse. Hidden on the limb sequence |
 | `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
 
 When the prompt cache has gone cold (no request in the thread for an hour, the cache's lifetime), the whole
@@ -68,6 +69,7 @@ instead. Not available on mobile: the Claude mobile apps do not install plugins.
 | Hook | Effect |
 | --- | --- |
 | `session.start` | Sets the theme: colors, message styles, the glass over the backdrop; reads the last request time kept for the thread |
+| `session.measure` | Reads the context size, for the gauge |
 | `turn.step` | Notes the time of each main-thread request (cold-cache ice) in the mod's own store |
 | `classic.SessionStart` | On a resumed thread, reads how long since its last reply |
 | `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |

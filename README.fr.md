@@ -58,6 +58,7 @@ valeurs restent en anglais.
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposition de la Terre derrière le texte |
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Taille de la Terre à l'écran : 1, ~0,7, 0,5, ~0,35, 0,25 du cadrage d'origine. Plus étroite que 1,5 fois la colonne de discussion, elle se centre sur le bord gauche ou droit de la colonne, au hasard à chaque séquence |
 | `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
+| `gauge` | `true`, `false` | `true` | Jauge de contexte : un fin anneau d'orbite qui se remplit à l'approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 %) ; vert, ambre dès 60 %, rouge au-delà avec un second tour et une pulsation lente. Masqué pendant la séquence du limbe |
 | `pointer` | `true`, `false` | `true` | Orages sous le pointeur, cyclones au clic |
 
 Quand le cache de prompt est froid (aucune requête dans le fil depuis une heure, sa durée de vie), toute la
@@ -83,6 +84,7 @@ Indisponible sur mobile : les apps Claude pour mobile n'installent pas de plugin
 | Hook | Effet |
 | --- | --- |
 | `session.start` | Pose le thème : couleurs, style des messages, verre au-dessus du fond ; relit l'heure de la dernière requête du fil |
+| `session.measure` | Lit la taille du contexte, pour la jauge |
 | `turn.step` | Note l'heure de chaque requête du fil principal (glace du cache froid) dans le stockage propre du mod |
 | `classic.SessionStart` | Sur un fil repris, lit le temps écoulé depuis sa dernière réponse |
 | `ui.render` sur `Backdrop` | Dessine le shader du globe au-dessus de la carte vectorielle |

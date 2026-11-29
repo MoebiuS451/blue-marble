@@ -112,7 +112,15 @@ function themeOf(p: Palette, veil: number): { base: ThemeSetArgs; look: ThemeSet
 }
 
 const SEQUENCE: Record<string, number> = { cycle: 0, glint: 1, disc: 2, quarter: 3, limb: 4, night: 5, sunrise: 6 }
-const PACE: Record<string, number> = { slow: 0.6, normal: 1, fast: 1.6 }
+const PACE: Record<string, number> = { slow: 0, normal: 1, fast: 2 }
+
+// The thread's relaunch threshold (roll-thread doctrine), not the whole window:
+// Opus ~250K, Sonnet ~200K, Haiku 70%; any other model 75% of the window.
+function relaunchAt(model: string, window: number): number {
+  const m = model.toLowerCase()
+  const at = m.includes('opus') ? 250_000 : m.includes('sonnet') ? 200_000 : m.includes('haiku') ? window * 0.7 : window * 0.75
+  return Math.max(Math.min(at, window), 1)
+}
 const CLOUDS: Record<string, number> = { none: 0, light: 0.6, normal: 1, heavy: 1.35 }
 const GLOW: Record<string, number> = { soft: 0.6, normal: 1, strong: 1.4 }
 const NIGHTGLOW: Record<string, number> = { off: 0, soft: 0.6, normal: 1, bright: 1.5 }
@@ -125,18 +133,38 @@ export const register: Register = (on, options) => {
   const pick = (table: Record<string, number>, key: unknown, fallback: number) =>
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
+  const gaugeOn = options.gauge !== false
+
+  // Context against the relaunch threshold: 0 to 1, then up to 1.2 past it. No
+  // figure before the first reply or right after a compaction: 0.
+  let fill = 0
+  const measure = async (model: () => Promise<string>, ctx: { tokens?: number; window: number }): Promise<boolean> => {
+    const next = ctx.tokens === undefined ? 0 : Math.min(ctx.tokens / relaunchAt(await model(), ctx.window), 1.2)
+    const moved = Math.abs(next - fill) > 0.004
+    fill = next
+    return moved
+  }
+  if (gaugeOn) {
+    on('session.measure', async ($, e, next) => {
+      if (e.changed.includes('context') && (await measure(() => $.session.model(), e.context))) {
+        $.ui.invalidate('ui.render')
+      }
+      return next(e)
+    })
+  }
+
   const palette = PALETTES[typeof options.palette === 'string' ? options.palette : 'limb'] ?? LIMB
   const { base, look, problems } = themeOf(palette, pick(VEIL, options.veil, 0.62))
 
   const tuning = {
-    shot: pick(SEQUENCE, options.sequence, 0),
-    pace: pick(PACE, options.pace, 1),
+    // Sequence and pace share one value (a shader takes 8 at most)
+    play: pick(SEQUENCE, options.sequence, 0) + 7 * pick(PACE, options.pace, 1),
     clouds: pick(CLOUDS, options.clouds, 1),
     glow: pick(GLOW, options.glow, 1),
     nightglow: pick(NIGHTGLOW, options.nightglow, 1),
     // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
-    // storms; +8 cold cache is added when drawing.
-    extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4),
+    // storms, +16 context gauge; +8 cold cache is added when drawing.
+    extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4) + (gaugeOn ? 16 : 0),
     exposure: pick(BRIGHTNESS, options.brightness, 0.62),
     scale: pick(SCALE, options.scale, 0.5),
   }
@@ -188,6 +216,13 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   on('session.start', async ($, e, next) => {
+    if (gaugeOn) {
+      try {
+        await measure(() => $.session.model(), (await $.session.usage()).context)
+      } catch (error) {
+        $.ui.log(String(error))
+      }
+    }
     try {
       const now = await $.clock.now()
       const stored = await $.store.get(`last:${await $.session.id()}`)
@@ -239,7 +274,7 @@ export const register: Register = (on, options) => {
     // The shader wraps the map below on a globe; the flat map shows alone under
     // Reduce Motion, on an app without shaders, or when the shader is refused.
     return (
-      <Shader module="./earth-shader.ts" values={{ ...tuning, extras: tuning.extras + cold * 8 }}>
+      <Shader module="./earth-shader.ts" values={{ ...tuning, fill, extras: tuning.extras + cold * 8 }}>
         <Svg source={EARTH_MAP} alt="A map of the Earth: deep blue oceans, green and sand-colored continents, white poles" />
       </Shader>
     )
