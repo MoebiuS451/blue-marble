@@ -6,7 +6,7 @@
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
 import {
   abs, atan, buffer, clamp, cos, dot, exp, floor, fract, int, length, max, min, mix, mod,
-  normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, table,
+  composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, table,
   time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 import type { Buffer, int as Int, vec2 as V2, vec3 as V3 } from 'claude-code/shader'
@@ -108,8 +108,10 @@ function seq(): V3 {
   return vec3(idx, mod(time, dur) / dur, dur)
 }
 
-// The camera of a sequence: position, axes, and the Earth's spin.
-function camera(idx: number, ph: number) {
+// The camera of a sequence: position, axes, the Earth's spin, and a sideways shift
+// of the picture (in screen units) that brings a small Earth out from behind the
+// conversation.
+function camera(idx: number, ph: number, dur: number) {
   const cam = SHOTS.at(idx * 4)
   const aim = SHOTS.at(idx * 4 + 1)
   const sunp = SHOTS.at(idx * 4 + 2)
@@ -127,12 +129,28 @@ function camera(idx: number, ph: number) {
   const L = vec3(normalize(vec3(back * (cos(sp) * cos(sunp.x)) + right * (cos(sp) * sin(sunp.x)) + up * sin(sp))))
   const spin = aim.w * 0.01745 + sunp.w * ph + time * 0.002
   // A smaller scale widens the field of view: the same framing, a smaller Earth
-  return { ro, fwd, rc, uc, th: cam.w / max(v.scale, 0.2), L, spin }
+  const th = cam.w / max(v.scale, 0.2)
+  // Once the Earth is narrower than 1.5 times the conversation column (taken from
+  // the prompt box's edges), its centre moves onto the column's left or right
+  // edge, a side drawn at random for each sequence; larger, it stays as framed.
+  const aspect = size.x / max(size.y, 1)
+  const colL = composer.z - composer.x > 0.05 ? composer.x : 0.3
+  const colR = composer.z - composer.x > 0.05 ? composer.z : 0.7
+  const colW = (colR - colL) * 2 * aspect
+  const dist = length(ro)
+  const ce = vec3(ro / max(-dist, -1000))
+  const ez = max(dot(ce, fwd), 0.05)
+  const ex = dot(ce, rc) / (ez * th)
+  const rq = 1 / (sqrt(max(dist * dist - 1, 0.01)) * th)
+  const small = 1 - smoothstep(1.3, 1.7, (2 * rq) / max(colW, 0.01))
+  const side = h3(floor(time / dur), 5, 7) > 0.5 ? colL : colR
+  const shift = ((side - 0.5) * 2 * aspect - ex) * small
+  return { ro, fwd, rc, uc, th, L, spin, shift }
 }
 
-// Screen point (in points) to a ray direction.
-function rayOf(at: V2, fwd: V3, rc: V3, uc: V3, th: number): V3 {
-  const q = vec2((at - size * 0.5) / max(size.y * 0.5, 1))
+// Screen point (in points) to a ray direction, the picture shifted sideways.
+function rayOf(at: V2, fwd: V3, rc: V3, uc: V3, th: number, shift: number): V3 {
+  const q = vec2((at - size * 0.5) / max(size.y * 0.5, 1) - vec2(shift, 0))
   return vec3(normalize(vec3(fwd + (rc * q.x + uc * q.y) * th)))
 }
 
@@ -210,10 +228,10 @@ const storm: Buffer = buffer({ size: [4, 1], float: 32, filter: 'nearest' }, p =
     latest = max(latest, tj)
   }
   const s = vec3(seq())
-  const c = camera(s.x, s.y)
+  const c = camera(s.x, s.y, s.z)
   let next = prev
   for (const ptr of pointers) {
-    const hit = surface(c.ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, c.th), c.spin)
+    const hit = surface(c.ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, c.th, c.shift), c.spin)
     // A press lasts a frame or two: only the first one writes
     const fresh = time - latest > 0.15 ? 1 : 0
     if (ptr.down > 0.5 && ptr.age < 0.05 && hit.hit > 0.5 && pointerOn() > 0.5 && fresh > 0.5 && abs(slot - oldest) < 0.5) {
@@ -229,13 +247,13 @@ const earth = picture(px => {
   const ph = s.y
   const fade = smoothstep(0, 0.06, ph) * smoothstep(1, 0.94, ph)
   const fx = SHOTS.at(idx * 4 + 3)
-  const c = camera(idx, ph)
+  const c = camera(idx, ph, s.z)
   const ro = c.ro
   const L = c.L
   const th = c.th
 
-  const q = vec2((px.point - size * 0.5) / max(size.y * 0.5, 1))
-  const rd = vec3(rayOf(px.point, c.fwd, c.rc, c.uc, th))
+  const q = vec2((px.point - size * 0.5) / max(size.y * 0.5, 1) - vec2(c.shift, 0))
+  const rd = vec3(rayOf(px.point, c.fwd, c.rc, c.uc, th, c.shift))
   const hitp = surface(ro, rd, c.spin)
   const hit = hitp.hit
   const b = hitp.b
@@ -298,7 +316,7 @@ const earth = picture(px => {
     let flash = 0
     for (const ptr of pointers) {
       const live = (1 - clamp(ptr.gone, 0, 1)) * pointerOn()
-      const ph2 = surface(ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, th), c.spin)
+      const ph2 = surface(ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, th, c.shift), c.spin)
       const pe = vec3(ph2.ne)
       const dd = length(vec3(ne - pe))
       const near = exp(-(dd * dd) / 0.005) * live * ph2.hit
@@ -371,7 +389,8 @@ const earth = picture(px => {
     col = vec3(tint * dens * (lit * 0.8 + fwdS) * v.glow)
 
     // The Moon, on the night sequence only
-    const mdir = vec3(normalize(vec3(c.fwd + c.rc * (0.95 * th) + c.uc * (0.55 * th))))
+    // Kept near the middle of the frame: at the edge of a wide view it would stretch
+    const mdir = vec3(normalize(vec3(c.fwd + c.rc * (0.5 * c.th) + c.uc * (0.3 * c.th))))
     const mc = vec3(ro + mdir * 20)
     const mo = vec3(ro - mc)
     const mb = dot(mo, rd)

@@ -63,7 +63,11 @@ void main(){
   vec3 right=normalize(vec3(back.z,0.,-back.x)); vec3 up=cross(back,right);
   vec3 ro=back*cam.x; vec3 target=right*aim.x+up*aim.y+back*aim.z;
   vec3 fwd=normalize(target-ro); vec3 uc=normalize(cross(right,fwd)); vec3 rc=cross(fwd,uc); float th=cam.w/max(scale,0.2);
-  vec2 q=(pt-size*0.5)/(size.y*0.5);
+  float aspect=size.x/size.y; float colL=0.3, colR=0.7; float colW=(colR-colL)*2.*aspect;
+  float dist=length(ro); vec3 ce=-ro/dist; float ez=max(dot(ce,fwd),0.05); float ecx=dot(ce,rc)/(ez*th);
+  float rq=1./(sqrt(max(dist*dist-1.,0.01))*th); float small=1.-smoothstep(1.3,1.7,(2.*rq)/colW);
+  float side=h3(vec3(floor(time/48.),5.,7.))>0.5?colL:colR; float shift=((side-0.5)*2.*aspect-ecx)*small;
+  vec2 q=(pt-size*0.5)/(size.y*0.5)-vec2(shift,0.);
   vec3 rd=normalize(fwd+(rc*q.x+uc*q.y)*th);
   float sp=sunp.y+sunp.z*ph, sy=sunp.x;
   vec3 L=normalize(back*(cos(sp)*cos(sy))+right*(cos(sp)*sin(sy))+up*sin(sp));
@@ -87,7 +91,7 @@ void main(){
     float vl=-time*0.0004*6.2832+2.3, cs3=cos(vl), sn3=sin(vl); vec3 nv=vec3(ne.x*cs3-ne.z*sn3,ne.y,ne.x*sn3+ne.z*cs3);
     // simulated pointer storm and cyclone at ptr (screen px), page = seconds since the click
     float thunder=0., arms=0., eye=1.;
-    if(ptr.x>0.){ vec3 prd=normalize(fwd+(rc*((ptr.x-size.x*0.5)/(size.y*0.5))+uc*((ptr.y-size.y*0.5)/(size.y*0.5)))*th);
+    if(ptr.x>0.){ vec3 prd=normalize(fwd+(rc*((ptr.x-size.x*0.5)/(size.y*0.5)-shift)+uc*((ptr.y-size.y*0.5)/(size.y*0.5)))*th);
       float pb=dot(ro,prd), pdisc=pb*pb-cc; float pt=-pb-sqrt(max(pdisc,0.));
       if(pdisc>0.){ vec3 pn=normalize(ro+prd*pt); vec3 pe=vec3(pn.x*cs-pn.z*sn,pn.y,pn.x*sn+pn.z*cs);
         float sd=length(ne-pe); float power=smoothstep(0.,3.,page)*(1.-smoothstep(18.,32.,page));
@@ -122,7 +126,7 @@ void main(){
     vec3 tint=mix(vec3(1.,0.42,0.16),vec3(0.32,0.58,1.),smoothstep(-0.05,0.35,nl));
     float fwdS=pow(max(dot(rd,L),0.),6.)*2.6*smoothstep(-0.45,0.1,nl);
     col=tint*dens*(lit*0.9+fwdS)*glow;
-    vec3 mdir=normalize(fwd+rc*(0.95*th)+uc*(0.55*th)); vec3 mc=ro+mdir*20.; vec3 mo=ro-mc;
+    vec3 mdir=normalize(fwd+rc*(0.5*th)+uc*(0.3*th)); vec3 mc=ro+mdir*20.; vec3 mo=ro-mc;
     float mb=dot(mo,rd), md=mb*mb-(dot(mo,mo)-0.55);
     if(md>0.&&fx.y>0.5){ vec3 mp=ro+rd*(-mb-sqrt(md)); vec3 mn=normalize(mp-mc);
       float maria=0.42+0.22*noise(mn*3.2+1.7); col=vec3(0.9,0.88,0.84)*maria*(max(dot(mn,L),0.)*1.3+0.006); }
@@ -147,6 +151,7 @@ void main(){
     float g=smoothstep(gr,gr*0.6,gd)*0.05+exp(-gd*gd/(gr*gr*0.15))*0.03;
     ghosts+=(k<0.?vec3(1.,0.45,0.25):vec3(0.3,0.8,0.9))*g; }
   col+=(vec3(1.,0.9,0.75)*rays+ghosts)*on;
+  float uxc=pt.x/size.x; col+=vec3(0.05)*(step(colL,uxc)-step(colR,uxc));
   vec3 ex=col*exposure; vec3 toned=1.-exp(-ex*1.5);
   gl_FragColor=vec4(sqrt(max(toned,0.)),1.);
 }`

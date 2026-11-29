@@ -48,7 +48,7 @@ on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUP
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphere, sun glare, lens flare |
 | `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Faint phosphorescence of the clouds on the night side |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
-| `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed |
+| `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence |
 | `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
 | `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
 | `aurora` | `true`, `false` | `true` | Aurora during the night sequence |
