@@ -5,7 +5,7 @@
 // Six camera sequences play in a loop, each fading in and out of black.
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
 import {
-  abs, atan, buffer, clamp, cos, dot, exp, floor, fract, int, length, log, max, min, mix, mod,
+  abs, atan, buffer, clamp, cos, dot, exp, floor, fract, int, length, max, min, mix, mod,
   normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, table,
   time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
@@ -76,6 +76,12 @@ function cross(a: V3, b: V3): V3 {
   return vec3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
 }
 
+// Turns a direction by an angle about an axis (Rodrigues).
+function turn(p: V3, ax: V3, a: number): V3 {
+  const c = cos(a)
+  const s = sin(a)
+  return vec3(p * c + cross(ax, p) * s + ax * (dot(ax, p) * (1 - c)))
+}
 // The unit direction of a point of an equirectangular map, in the Earth's frame.
 function dirOf(uvx: number, uvy: number): V3 {
   const lon = (uvx - 0.5) * 6.2832
@@ -255,9 +261,10 @@ const earth = picture(px => {
     const view = max(dot(n, vec3(-rd)), 0)
     const sunCol = vec3(mix(vec3(1.0, 0.5, 0.28), vec3(1.0, 0.97, 0.92), smoothstep(0, 0.35, ndl)))
 
-    // Cyclones of the last four clicks: clouds wind into a spiral round a clear eye,
-    // spin up over a few seconds, then unwind over half a minute. Each one turns
-    // the cloud lookup about its own axis, so neighbours wind into one another.
+    // Cyclones of the last four clicks: the real clouds wind round a clear eye, spin
+    // up over a few seconds, then unwind over half a minute. Each one turns the cloud
+    // lookup about its own axis, so neighbours wind into one another. No spiral is
+    // drawn on top: the winding alone makes the storm.
     let rot = vec3(ne)
     let arms = 0
     let eye = 1
@@ -265,19 +272,12 @@ const earth = picture(px => {
       const st = vec4(storm.at(vec2(j, 0)))
       const age = time - st.w
       const power = smoothstep(0, 3, age) * (1 - smoothstep(18, 32, age)) * pointerOn() * (st.w > 0 ? 1 : 0)
-      const sv = vec3(ne - vec3(st.xyz))
-      const sd = length(sv)
+      const sd = length(vec3(ne - vec3(st.xyz)))
       const swirl = power * exp(-(sd * sd) / 0.03) * (2.5 + age * 0.35)
       const ax = vec3(normalize(vec3(st.xyz) + 0.0001))
-      const cw = cos(swirl)
-      const sw = sin(swirl)
-      rot = vec3(rot * cw + cross(ax, rot) * sw + ax * (dot(ax, rot) * (1 - cw)))
-      // Two spiral bands (log spiral, turning with the storm)
-      const e1 = vec3(normalize(vec3(cross(ax, vec3(0.0, 1.0, 0.001)))))
-      const e2 = vec3(cross(ax, e1))
-      const theta = atan(dot(sv, e2), dot(sv, e1))
-      const band2 = 0.5 + 0.5 * sin(theta * 2 + log(max(sd, 0.003)) * 7 - age * 0.9)
-      arms = max(arms, power * exp(-(sd * sd) / 0.06) * smoothstep(0.015, 0.045, sd) * smoothstep(0.25, 0.85, band2))
+      rot = vec3(turn(rot, ax, swirl))
+      // The storm thickens the clouds it has wound up
+      arms = max(arms, power * exp(-(sd * sd) / 0.05) * smoothstep(0.015, 0.05, sd))
       eye = eye * (1 - power * (1 - smoothstep(0.01, 0.03, sd)))
     }
     const cuv = vec2(uvOf(rot))
@@ -285,7 +285,6 @@ const earth = picture(px => {
     // Clouds turn on their own, apart from the ground: decks east, the veil slower, west
     const deck = cloudMap.sample(vec2(cuv.x + time * 0.0007, cuv.y)).r
     const veil = cloudMap.sample(vec2(cuv.x - time * 0.0004 + 0.37, cuv.y)).g
-
     // Pointer storms: a cluster of towering cumulus under each pointer, lit from
     // inside by a few lightning strokes at a time: soft glows that flicker twice
     let thunder = 0
@@ -317,7 +316,7 @@ const earth = picture(px => {
       flash = flash + (ptr.down > 0.5 ? exp(-ptr.age * 4) : 0) * near * 0.8
     }
 
-    const cover = clamp((max(deck * (0.7 + 0.6 * fine.y), veil * 0.4) + arms * (0.35 + 0.9 * deck) * (0.6 + 0.5 * fine.y) + thunder * 0.7) * eye * v.clouds, 0, 1)
+    const cover = clamp((max(deck * (0.7 + 0.6 * fine.y), veil * 0.4) + arms * deck * 0.9 + thunder * 0.7) * eye * v.clouds, 0, 1)
 
     // Sea: sun glint and a sky reflection at grazing angles
     const H = vec3(normalize(vec3(L - rd)))
