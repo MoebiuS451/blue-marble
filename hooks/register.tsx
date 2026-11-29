@@ -117,7 +117,9 @@ const CLOUDS: Record<string, number> = { none: 0, light: 0.6, normal: 1, heavy: 
 const GLOW: Record<string, number> = { soft: 0.6, normal: 1, strong: 1.4 }
 const NIGHTGLOW: Record<string, number> = { off: 0, soft: 0.6, normal: 1, bright: 1.5 }
 const BRIGHTNESS: Record<string, number> = { dim: 0.45, normal: 0.62, bright: 0.85 }
-const VEIL: Record<string, number> = { clear: 0.45, normal: 0.62, frosted: 0.78 }
+const VEIL: Record<string, number> = { transparent: 0.3, clear: 0.45, normal: 0.62, frosted: 0.78 }
+// The Earth's size against the framing as designed (large): about 1, 0.7, 0.5, 0.35, 0.25
+const SCALE: Record<string, number> = { large: 1, medium: 0.7, small: 0.5, smaller: 0.35, tiny: 0.25 }
 
 export const register: Register = (on, options) => {
   const pick = (table: Record<string, number>, key: unknown, fallback: number) =>
@@ -135,6 +137,7 @@ export const register: Register = (on, options) => {
     // Three switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer storms.
     extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4),
     exposure: pick(BRIGHTNESS, options.brightness, 0.62),
+    scale: pick(SCALE, options.scale, 0.5),
   }
 
   on('session.start', async ($, e, next) => {

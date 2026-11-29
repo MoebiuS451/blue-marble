@@ -1,6 +1,6 @@
 {
   "name": "blue-marble",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme.",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
@@ -54,11 +54,18 @@
       "options": ["dim", "normal", "bright"],
       "default": "normal"
     },
+    "scale": {
+      "type": "string",
+      "title": "Earth size",
+      "description": "Size of the Earth on screen: large is the framing as designed, medium ~0.7x, small half (default), smaller ~0.35x, tiny a quarter. Pick by your screen's size and shape.",
+      "options": ["large", "medium", "small", "smaller", "tiny"],
+      "default": "small"
+    },
     "veil": {
       "type": "string",
       "title": "Glass",
-      "description": "How opaque the glass over the backdrop is: clear, normal, frosted.",
-      "options": ["clear", "normal", "frosted"],
+      "description": "How opaque the glass over the backdrop is: transparent, clear, normal, frosted.",
+      "options": ["transparent", "clear", "normal", "frosted"],
       "default": "normal"
     },
     "aurora": {

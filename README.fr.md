@@ -56,7 +56,8 @@ valeurs restent en anglais.
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphère, éblouissement, reflets d'objectif |
 | `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Légère phosphorescence des nuages côté nuit |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposition de la Terre derrière le texte |
-| `veil` | `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
+| `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Taille de la Terre à l'écran : 1, ~0,7, 0,5, ~0,35, 0,25 du cadrage d'origine |
+| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
 | `pointer` | `true`, `false` | `true` | Orages sous le pointeur, cyclones au clic |
 | `aurora` | `true`, `false` | `true` | Aurore pendant la séquence de nuit |
 | `stars` | `true`, `false` | `false` | Étoiles discrètes (l'original n'en montrait pas) |

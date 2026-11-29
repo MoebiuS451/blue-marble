@@ -19,6 +19,7 @@ const v = values({
   nightglow: [0, 1.5], // faint glow of the clouds on the night side
   extras: [0, 7],     // +1 stars, +2 aurora, +4 pointer storms
   exposure: [0.3, 1.2],
+  scale: [0.2, 1.2],  // size of the Earth on screen: 1 the framing as designed, 0.5 half
 })
 
 // Per sequence, four rows:
@@ -120,7 +121,8 @@ function camera(idx: number, ph: number) {
   const sp = sunp.y + sunp.z * ph
   const L = vec3(normalize(vec3(back * (cos(sp) * cos(sunp.x)) + right * (cos(sp) * sin(sunp.x)) + up * sin(sp))))
   const spin = aim.w * 0.01745 + sunp.w * ph + time * 0.002
-  return { ro, fwd, rc, uc, th: cam.w, L, spin }
+  // A smaller scale widens the field of view: the same framing, a smaller Earth
+  return { ro, fwd, rc, uc, th: cam.w / max(v.scale, 0.2), L, spin }
 }
 
 // Screen point (in points) to a ray direction.

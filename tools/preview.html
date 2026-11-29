@@ -22,7 +22,7 @@ const FS = `
 precision highp float;
 uniform vec2 size; uniform float time, ph, idxf, clouds, glow, lights, stars, aurora, exposure;
 uniform sampler2D map;
-uniform vec2 ptr; uniform float page;
+uniform vec2 ptr; uniform float page, scale;
 uniform vec4 S[24];
 uniform vec4 C[40];
 float h3(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
@@ -61,7 +61,7 @@ void main(){
   vec3 back=vec3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw));
   vec3 right=normalize(vec3(back.z,0.,-back.x)); vec3 up=cross(back,right);
   vec3 ro=back*cam.x; vec3 target=right*aim.x+up*aim.y+back*aim.z;
-  vec3 fwd=normalize(target-ro); vec3 uc=normalize(cross(right,fwd)); vec3 rc=cross(fwd,uc); float th=cam.w;
+  vec3 fwd=normalize(target-ro); vec3 uc=normalize(cross(right,fwd)); vec3 rc=cross(fwd,uc); float th=cam.w/max(scale,0.2);
   vec2 q=(pt-size*0.5)/(size.y*0.5);
   vec3 rd=normalize(fwd+(rc*q.x+uc*q.y)*th);
   float sp=sunp.y+sunp.z*ph, sy=sunp.x;
@@ -172,7 +172,7 @@ function go(img) {
   gl.uniform2f(u('size'), W, H); gl.uniform2f(u('ptr'), num('px', -1), num('py', -1))
   const shot = num('shot', 0), ph = num('ph', 0.5), dur = 48
   gl.uniform1f(u('time'), shot * dur + ph * dur); gl.uniform1f(u('ph'), ph); gl.uniform1f(u('idxf'), shot)
-  for (const [k, d] of [['clouds',1],['glow',1],['lights',0],['stars',0],['aurora',1],['exposure',0.62],['page',10]]) gl.uniform1f(u(k), num(k, d))
+  for (const [k, d] of [['clouds',1],['glow',1],['lights',0],['stars',0],['aurora',1],['exposure',0.62],['page',10],['scale',0.5]]) gl.uniform1f(u(k), num(k, d))
   gl.uniform4fv(u('S'), new Float32Array(SHOTS.flat())); gl.uniform4fv(u('C'), new Float32Array(CITIES.flat()))
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
   document.title = 'done'
