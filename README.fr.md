@@ -2,7 +2,7 @@
 
 *[English version](README.md) (fait foi)*
 
-![Quatre des six séquences : reflet du soleil, disque entier, face nocturne avec aurore, lever de soleil](docs/preview.png)
+![Gros plan sur le limbe avec un fil dans la palette par défaut Limb, Terre gelée au cache froid, face nocturne avec aurore, lever de soleil ; anneau de contexte partout](docs/preview.png?v=2026-11-30)
 
 Un mod Claude Code qui place la Terre, vue d'orbite, derrière l'app Claude pour ordinateur. Le globe est
 calculé pixel par pixel sur le GPU :

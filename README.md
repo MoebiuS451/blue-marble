@@ -2,7 +2,7 @@
 
 *[Version française](README.fr.md)*
 
-![Four of the six sequences: sun glint, the whole disc, the night side with an aurora, sunrise](docs/preview.png)
+![Close-up over the limb with a thread in the default Limb palette, the frozen Earth on a cold cache, the night side with an aurora, sunrise; all with the context ring](docs/preview.png?v=2026-11-30)
 
 A Claude Code mod that puts the Earth, seen from orbit, behind the Claude desktop app. The globe is traced on
 the GPU pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of
