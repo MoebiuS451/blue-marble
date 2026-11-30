@@ -3,7 +3,7 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { EARTH_MAP } from './scene'
 
-// Three dark palettes over the black of space. The Earth carries the color; the
+// Four dark palettes over the black of space. The Earth carries the color; the
 // interface stays cool and quiet around it.
 type Hex = `#${string}`
 
@@ -73,6 +73,22 @@ const PALETTES: Record<string, Palette> = {
     assistant: '#09090a',
     tool: '#0e0e10',
     heading: { fontFamily: ['mono'], fontWeight: 'medium', letterSpacing: 1.5, color: '#f2f2f2' },
+  },
+  // Aurora: the polar night, green curtains fading to violet over a deep teal-black.
+  aurora: {
+    label: 'Aurora',
+    accent: '#5fe3b0',
+    danger: '#ff6b7a',
+    success: '#8be08f',
+    warning: '#ffd27a',
+    pro: '#b28cff',
+    surfaces: ['#03080a', '#061012', '#0a181b', '#0f2226'],
+    text: ['#e2f2ee', '#a3bfb8', '#7a968f'],
+    glass: '#030a0b',
+    user: { bg: '#0a1a1a', border: '#1f5a4c' },
+    assistant: '#050c0e',
+    tool: '#081416',
+    heading: { fontFamily: ['sans'], fontWeight: 'medium', letterSpacing: 0.8, color: '#e2f2ee' },
   },
 }
 
@@ -159,12 +175,12 @@ export const register: Register = (on, options) => {
   const tuning = {
     // Sequence and pace share one value (a shader takes 8 at most)
     play: pick(SEQUENCE, options.sequence, 0) + 7 * pick(PACE, options.pace, 1),
-    clouds: pick(CLOUDS, options.clouds, 1),
+    clouds: pick(CLOUDS, options.clouds, 1.35),
     glow: pick(GLOW, options.glow, 1),
     nightglow: pick(NIGHTGLOW, options.nightglow, 1),
     // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
     // storms, +16 context gauge; +8 cold cache is added when drawing.
-    extras: (options.stars === true ? 1 : 0) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4) + (gaugeOn ? 16 : 0),
+    extras: (options.stars === false ? 0 : 1) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4) + (gaugeOn ? 16 : 0),
     exposure: pick(BRIGHTNESS, options.brightness, 0.62),
     scale: pick(SCALE, options.scale, 0.5),
   }

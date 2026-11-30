@@ -49,15 +49,15 @@ valeurs restent en anglais.
 
 | Réglage | Valeurs | Défaut | Effet |
 | --- | --- | --- | --- |
-| `palette` | `limb`, `terminator`, `mission` | `limb` | Couleurs de l'interface : bleu d'atmosphère ; ambre du lever avec titres serif ; graphite neutre avec titres mono |
+| `palette` | `limb`, `terminator`, `mission`, `aurora` | `limb` | Couleurs de l'interface : bleu d'atmosphère ; ambre du lever avec titres serif ; graphite neutre avec titres mono ; sarcelle profond, vert d'aurore et violet |
 | `sequence` | `cycle`, `glint`, `disc`, `quarter`, `limb`, `night`, `sunrise` | `cycle` | Les six à la suite, ou une seule fixe |
 | `pace` | `slow`, `normal`, `fast` | `normal` | Environ 80, 48 ou 30 secondes par séquence |
-| `clouds` | `none`, `light`, `normal`, `heavy` | `normal` | Couverture nuageuse |
+| `clouds` | `none`, `light`, `normal`, `heavy` | `heavy` | Couverture nuageuse |
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphère, éblouissement, reflets d'objectif |
 | `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Légère phosphorescence des nuages côté nuit |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposition de la Terre derrière le texte |
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Taille de la Terre à l'écran : 1, ~0,7, 0,5, ~0,35, 0,25 du cadrage d'origine. Plus étroite que 1,5 fois la colonne de discussion, elle se centre sur le bord gauche ou droit de la colonne, au hasard à chaque séquence |
-| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacité du verre au-dessus du fond |
+| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Assombrissement de la Terre par le verre sombre derrière la conversation (flou identique) : environ 70 %, 55 %, 38 %, 22 % de l'image transparaît |
 | `gauge` | `true`, `false` | `true` | Jauge de contexte : un fin anneau d'orbite qui se remplit à l'approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 %) ; vert, ambre dès 60 %, rouge au-delà avec un second tour et une pulsation lente. Masqué pendant la séquence du limbe |
 | `pointer` | `true`, `false` | `true` | Orages sous le pointeur, cyclones au clic |
 
@@ -65,7 +65,7 @@ Quand le cache de prompt est froid (aucune requête dans le fil depuis une heure
 planète se change en glace : une seule gamme de bleu froid à la place de ses couleurs. Elle dégèle à la requête
 suivante.
 | `aurora` | `true`, `false` | `true` | Aurore pendant la séquence de nuit |
-| `stars` | `true`, `false` | `false` | Étoiles discrètes (l'original n'en montrait pas) |
+| `stars` | `true`, `false` | `true` | Étoiles discrètes (l'original n'en montrait pas) |
 
 ## Prérequis
 

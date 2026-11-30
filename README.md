@@ -41,22 +41,22 @@ on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUP
 
 | Setting | Values | Default | Effect |
 | --- | --- | --- | --- |
-| `palette` | `limb`, `terminator`, `mission` | `limb` | Interface colors: atmosphere blue; sunrise amber with serif headings; neutral graphite with mono headings |
+| `palette` | `limb`, `terminator`, `mission`, `aurora` | `limb` | Interface colors: atmosphere blue; sunrise amber with serif headings; neutral graphite with mono headings; deep teal with aurora green and violet |
 | `sequence` | `cycle`, `glint`, `disc`, `quarter`, `limb`, `night`, `sunrise` | `cycle` | Play all six in turn, or hold one |
 | `pace` | `slow`, `normal`, `fast` | `normal` | About 80, 48 or 30 seconds a sequence |
-| `clouds` | `none`, `light`, `normal`, `heavy` | `normal` | Cloud cover |
+| `clouds` | `none`, `light`, `normal`, `heavy` | `heavy` | Cloud cover |
 | `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphere, sun glare, lens flare |
 | `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Faint phosphorescence of the clouds on the night side |
 | `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
 | `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence |
-| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | Opacity of the glass over the backdrop |
+| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | How much the dark glass behind the conversation dims the Earth (same blur): about 70%, 55%, 38%, 22% of the picture shows through |
 | `gauge` | `true`, `false` | `true` | Context gauge: a thin orbit ring that fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%); green, amber from 60%, red past it with a second lap and a slow pulse. Hidden on the limb sequence |
 | `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
 
 When the prompt cache has gone cold (no request in the thread for an hour, the cache's lifetime), the whole
 planet turns to ice: one cold blue scale instead of its colours. It thaws at the next request.
 | `aurora` | `true`, `false` | `true` | Aurora during the night sequence |
-| `stars` | `true`, `false` | `false` | Faint stars (the original showed none) |
+| `stars` | `true`, `false` | `true` | Faint stars (the original showed none) |
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 {
   "name": "blue-marble",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Released 2026-11-30.",
   "author": { "name": "Olivier BERTHIER Msc" },
   "license": "MIT",
@@ -8,8 +8,8 @@
     "palette": {
       "type": "string",
       "title": "Palette",
-      "description": "limb: blue-black, cool white text, atmosphere-blue accent. terminator: warmer, sunrise-amber accent, serif headings. mission: neutral graphite, mono headings, the Earth carries the color.",
-      "options": ["limb", "terminator", "mission"],
+      "description": "limb: blue-black, cool white text, atmosphere-blue accent. terminator: warmer, sunrise-amber accent, serif headings. mission: neutral graphite, mono headings, the Earth carries the color. aurora: deep teal-black, aurora-green accent, violet highlights.",
+      "options": ["limb", "terminator", "mission", "aurora"],
       "default": "limb"
     },
     "sequence": {
@@ -31,7 +31,7 @@
       "title": "Clouds",
       "description": "Cloud cover.",
       "options": ["none", "light", "normal", "heavy"],
-      "default": "normal"
+      "default": "heavy"
     },
     "glow": {
       "type": "string",
@@ -56,7 +56,7 @@
     },
     "scale": {
       "type": "string",
-      "title": "Earth size",
+      "title": "Earth Size Scaling",
       "description": "Size of the Earth on screen: large is the framing as designed, medium ~0.7x, small half (default), smaller ~0.35x, tiny a quarter. Pick by your screen's size and shape.",
       "options": ["large", "medium", "small", "smaller", "tiny"],
       "default": "small"
@@ -64,7 +64,7 @@
     "veil": {
       "type": "string",
       "title": "Glass",
-      "description": "How opaque the glass over the backdrop is: transparent, clear, normal, frosted.",
+      "description": "How much the dark glass behind the conversation dims the Earth (the blur stays the same): transparent lets ~70% of the picture through, clear ~55%, normal ~38%, frosted ~22%.",
       "options": ["transparent", "clear", "normal", "frosted"],
       "default": "normal"
     },
@@ -90,7 +90,7 @@
       "type": "boolean",
       "title": "Stars",
       "description": "Faint stars in the black. The original visualizer showed none.",
-      "default": false
+      "default": true
     }
   }
 }
