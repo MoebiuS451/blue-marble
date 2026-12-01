@@ -1,0 +1,114 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Blue Marble mockup</title>
+<!--
+  A mock of the Claude desktop app's thread over a real render of the Earth (tools/shots/),
+  to choose palettes and glass by eye. Shot by tools/mockups.ps1.
+  Query: bg=shots/<file>.png (same size as the window), mode=dark|light,
+         pal=<palette name>, veil=0.3|0.45|0.62|0.78 (glass opacity), tag=<caption>
+  The dark palettes are copied from hooks/register.tsx (PALETTES): keep them in phase.
+  The light palettes likewise (PAPER).
+-->
+<style>
+:root{--blur:8px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+#bg{position:fixed;inset:0;background-size:cover;background-position:center bottom}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:232px 1fr}
+.glass{position:absolute;inset:0;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+aside{position:relative;padding:14px 10px;border-right:1px solid var(--line)}
+aside .tint{position:absolute;inset:0;background:var(--s1);opacity:var(--veilSide)}
+aside > *:not(.glass):not(.tint){position:relative}
+.brand{font-weight:600;color:var(--t0);padding:4px 8px 12px}
+.new{display:block;margin:0 0 12px;padding:7px 10px;border-radius:8px;background:var(--s2);color:var(--t0);border:1px solid var(--line)}
+.th{padding:6px 8px;border-radius:6px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th.on{background:var(--s3);color:var(--t0)}
+.sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);padding:12px 8px 4px}
+main{position:relative;display:flex;flex-direction:column}
+main .tint{position:absolute;inset:0;background:var(--glass);opacity:var(--veil)}
+.col{position:relative;flex:1;width:min(760px,92%);margin:0 auto;padding:22px 0 0;color:var(--t0)}
+.user{margin:0 0 16px auto;max-width:78%;background:var(--ubg);border:1px solid var(--uborder);border-radius:8px;padding:10px 12px}
+.asst{background:var(--abg);border-radius:8px;padding:12px 14px}
+h2{font:var(--hfont);letter-spacing:var(--hls);margin:2px 0 8px;color:var(--t0)}
+p{margin:0 0 8px}
+.muted{color:var(--t1)}
+a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+code{font:12.5px Consolas,monospace;background:var(--s2);padding:1px 5px;border-radius:4px}
+pre{font:12.5px/1.5 Consolas,monospace;background:var(--s1);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;color:var(--t0)}
+.k{color:var(--accent)} .s{color:var(--success)} .c{color:var(--t2)}
+table{border-collapse:collapse;margin:6px 0 4px;font-size:13px}
+td,th{border:1px solid var(--line);padding:4px 10px;text-align:left}
+th{color:var(--t1);font-weight:600}
+.tool{display:inline-block;margin:8px 0 6px;padding:3px 8px;border-radius:6px;background:var(--tool);color:var(--t1);font-size:12.5px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;margin-right:6px}
+.composer{position:relative;width:min(760px,92%);margin:12px auto 72px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--t2)}
+.send{position:absolute;right:10px;bottom:9px;width:28px;height:28px;border-radius:8px;background:var(--accent)}
+.tag{position:fixed;left:244px;top:10px;font:600 12px Georgia,serif;color:var(--t1);background:var(--s1);border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app">
+  <aside><div class="glass"></div><div class="tint"></div>
+    <div class="brand">Claude</div>
+    <span class="new">+ New session</span>
+    <div class="sec">Today</div>
+    <div class="th on">Sun glint on the open sea</div>
+    <div class="th">Cyclones that follow the pointer</div>
+    <div class="th">Orbit ring as a context gauge</div>
+    <div class="sec">Yesterday</div>
+    <div class="th">Release notes 0.1.20</div>
+  </aside>
+  <main><div class="glass"></div><div class="tint"></div>
+    <div class="col">
+      <div class="user">Can the orbit ring show how close the thread is to its relaunch threshold?</div>
+      <div class="asst">
+        <h2>The ring fills with the context</h2>
+        <p>It measures the thread against its <a>relaunch threshold</a>: green, amber from 60%, red past it, with a second lap and a slow pulse.</p>
+        <span class="tool">Edit hooks/earth-shader.ts</span>
+        <pre><span class="k">const</span> lap2 = clamp((fill - <span class="s">1</span>) / <span class="s">0.2</span>, <span class="s">0</span>, <span class="s">1</span>)  <span class="c">// past the threshold</span></pre>
+        <table><tr><th>Model</th><th>Threshold</th><th>Ring</th></tr>
+          <tr><td>Opus</td><td>~250K</td><td>full lap</td></tr>
+          <tr><td>Sonnet</td><td>~200K</td><td>full lap</td></tr></table>
+        <p class="muted"><span class="pill" style="background:var(--success);color:var(--s0)">validate passed</span><span class="pill" style="background:var(--warning);color:var(--s0)">GPU 9.6 ms</span>Run <code>/blue-marble fill 0.92</code> to preview it.</p>
+      </div>
+    </div>
+    <div class="composer">Reply to Claude…<span class="send"></span></div>
+  </main>
+</div>
+<div class="tag" id="tag"></div>
+<script>
+const H = { sans: '600 19px/1.3 "Segoe UI",system-ui,sans-serif', serif: '600 19px/1.3 Georgia,"Times New Roman",serif', mono: '500 18px/1.3 Consolas,monospace' }
+const DARK = {
+  limb: { accent:'#5cb8ff', danger:'#ff6b6b', success:'#5fd39a', warning:'#ffc66b', surfaces:['#04060b','#070b13','#0b1220','#101a2c'], text:['#e4ecf5','#a9b8cc','#7f90a8'], glass:'#04070d', user:{bg:'#0b1626',border:'#1f4670'}, assistant:'#060a12', tool:'#08101c', h:['sans',0.5] },
+  terminator: { accent:'#ff9f4a', danger:'#ff6161', success:'#7ccf8a', warning:'#ffd166', surfaces:['#05060a','#0a0d14','#10141d','#151b26'], text:['#ece7df','#b8b0a4','#8d877e'], glass:'#06070b', user:{bg:'#17130f',border:'#6b4524'}, assistant:'#08090d', tool:'#0d0f15', h:['serif',0] },
+  mission: { accent:'#9ecbff', danger:'#ff5c5c', success:'#6fd38f', warning:'#f2c94c', surfaces:['#050505','#0c0c0d','#141416','#1a1a1d'], text:['#f2f2f2','#a3a3a8','#7c7c82'], glass:'#060606', user:{bg:'#121214',border:'#3a3a40'}, assistant:'#09090a', tool:'#0e0e10', h:['mono',1.5] },
+  aurora: { accent:'#5fe3b0', danger:'#ff6b7a', success:'#8be08f', warning:'#ffd27a', surfaces:['#03080a','#061012','#0a181b','#0f2226'], text:['#e2f2ee','#a3bfb8','#7a968f'], glass:'#030a0b', user:{bg:'#0a1a1a',border:'#1f5a4c'}, assistant:'#050c0e', tool:'#081416', h:['sans',0.8] },
+}
+// Light: the pages before the negative. Copied from hooks/register.tsx (PAPER); in
+// light makeColors requires surface-2 = surface-3.
+const LIGHT = {
+  stratus: { accent:'#1f5fa8', danger:'#b3261e', success:'#2d7a48', warning:'#8a5a00', surfaces:['#e3e9f0','#edf1f6','#f6f8fb','#f6f8fb'], text:['#14202e','#43536a','#5d6c80'], glass:'#f3f6fa', user:{bg:'#dde8f5',border:'#8eaad0'}, assistant:'#f8fafc', tool:'#e9eef4', h:['sans',0.5] },
+  albedo: { accent:'#a84a14', danger:'#b3261e', success:'#2d7a48', warning:'#8a5a00', surfaces:['#e9e9e7','#f2f2f0','#fafaf9','#fafaf9'], text:['#1c1c1e','#4a4a50','#64646b'], glass:'#f6f6f4', user:{bg:'#f1e6dc',border:'#c8916a'}, assistant:'#fbfbfa', tool:'#eeeeec', h:['serif',0] },
+  cyanotype: { accent:'#1b4f8a', danger:'#b3261e', success:'#2d7a48', warning:'#8a5a00', surfaces:['#e6ebee','#eff3f5','#f8fafb','#f8fafb'], text:['#0f2a44','#3c5570','#566e88'], glass:'#f4f7f9', user:{bg:'#dce6ef',border:'#7f9dbf'}, assistant:'#fafbfc', tool:'#e8eef2', h:['mono',1.5] },
+}
+const Q = new URLSearchParams(location.search)
+const light = Q.get('mode') === 'light'
+const name = Q.get('pal') || (light ? 'stratus' : 'limb')
+const h = (light ? LIGHT : DARK)[name]
+const veil = parseFloat(Q.get('veil') || '0.62')
+const r = document.documentElement.style
+const set = (k, v) => r.setProperty(k, v)
+set('--accent', h.accent); set('--success', h.success); set('--warning', h.warning)
+h.surfaces.forEach((c, i) => set('--s' + i, c)); h.text.forEach((c, i) => set('--t' + i, c))
+set('--glass', h.glass); set('--ubg', h.user.bg); set('--uborder', h.user.border); set('--abg', h.assistant); set('--tool', h.tool)
+set('--hfont', H[h.h[0]]); set('--hls', h.h[1] * 0.06 + 'px')
+set('--line', light ? 'rgba(20,40,70,.16)' : 'rgba(255,255,255,.09)')
+set('--veil', veil); set('--veilSide', Math.min(veil + 0.2, 0.95))
+document.getElementById('bg').style.backgroundImage = `url(${Q.get('bg')})`
+document.getElementById('tag').textContent = Q.get('tag') || `${name[0].toUpperCase() + name.slice(1)} · glass ${veil}`
+</script>
+</body>
+</html>

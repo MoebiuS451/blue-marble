@@ -3,8 +3,8 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { EARTH_MAP } from './scene'
 
-// Four dark palettes over the black of space. The Earth carries the color; the
-// interface stays cool and quiet around it.
+// Four dark palettes over the black of space, three light ones over its photographic
+// negative. The Earth carries the color; the interface stays quiet around it.
 type Hex = `#${string}`
 
 type Palette = {
@@ -92,27 +92,111 @@ const PALETTES: Record<string, Palette> = {
   },
 }
 
-function themeOf(p: Palette, veil: number): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
+// Light: pale pages over the negative (white space, a sand-and-amber Earth). In light
+// makeColors requires surface-2 and surface-3 to match: the fourth surface repeats.
+const PAPER: Record<string, Palette> = {
+  // Stratus: high cloud, a cool grey-blue page, an atmosphere-blue accent
+  stratus: {
+    label: 'Stratus',
+    accent: '#1f5fa8',
+    danger: '#b3261e',
+    success: '#2d7a48',
+    warning: '#8a5a00',
+    pro: '#6b4bc4',
+    surfaces: ['#e3e9f0', '#edf1f6', '#f6f8fb', '#f6f8fb'],
+    text: ['#14202e', '#43536a', '#5d6c80'],
+    glass: '#f3f6fa',
+    user: { bg: '#dde8f5', border: '#8eaad0' },
+    assistant: '#f8fafc',
+    tool: '#e9eef4',
+    heading: { fontFamily: ['sans'], fontWeight: 'semibold', letterSpacing: 0.5, color: '#14202e' },
+  },
+  // Albedo: the white the Earth reflects; graphite ink, a burnt-orange accent (the
+  // negative of the atmosphere's blue)
+  albedo: {
+    label: 'Albedo',
+    accent: '#a84a14',
+    danger: '#b3261e',
+    success: '#2d7a48',
+    warning: '#8a5a00',
+    pro: '#6b4bc4',
+    surfaces: ['#e9e9e7', '#f2f2f0', '#fafaf9', '#fafaf9'],
+    text: ['#1c1c1e', '#4a4a50', '#64646b'],
+    glass: '#f6f6f4',
+    user: { bg: '#f1e6dc', border: '#c8916a' },
+    assistant: '#fbfbfa',
+    tool: '#eeeeec',
+    heading: { fontFamily: ['serif'], fontWeight: 'semibold', color: '#1c1c1e' },
+  },
+  // Cyanotype: the blueprint print, itself a negative; Prussian-blue ink
+  cyanotype: {
+    label: 'Cyanotype',
+    accent: '#1b4f8a',
+    danger: '#b3261e',
+    success: '#2d7a48',
+    warning: '#8a5a00',
+    pro: '#5d47b8',
+    surfaces: ['#e6ebee', '#eff3f5', '#f8fafb', '#f8fafb'],
+    text: ['#0f2a44', '#3c5570', '#566e88'],
+    glass: '#f4f7f9',
+    user: { bg: '#dce6ef', border: '#7f9dbf' },
+    assistant: '#fafbfc',
+    tool: '#e8eef2',
+    heading: { fontFamily: ['mono'], fontWeight: 'medium', letterSpacing: 1.5, color: '#0f2a44' },
+  },
+}
+const STRATUS = PAPER.stratus as Palette
+
+type Mode = 'auto' | 'dark' | 'light'
+
+const roles = (p: Palette) => ({ accent: p.accent, danger: p.danger, success: p.success, warning: p.warning, pro: p.pro })
+const anchors = (p: Palette, light: boolean) => ({
+  'surface-0': p.surfaces[0],
+  'surface-1': p.surfaces[1],
+  'surface-2': p.surfaces[2],
+  'surface-3': light ? p.surfaces[2] : p.surfaces[3],
+  'text-primary': p.text[0],
+  'text-secondary': p.text[1],
+  'text-muted': p.text[2],
+})
+
+function themeOf(n: Palette, l: Palette, veil: number, mode: Mode): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
   const { theme, problems } = makeColors({
-    label: `Blue Marble · ${p.label}`,
-    only: 'dark',
-    roles: { accent: p.accent, danger: p.danger, success: p.success, warning: p.warning, pro: p.pro },
-    dark: {
-      gray: {
-        anchors: {
-          'surface-0': p.surfaces[0],
-          'surface-1': p.surfaces[1],
-          'surface-2': p.surfaces[2],
-          'surface-3': p.surfaces[3],
-          'text-primary': p.text[0],
-          'text-secondary': p.text[1],
-          'text-muted': p.text[2],
-        },
-      },
-    },
+    label: `Blue Marble · ${n.label} / ${l.label}`,
+    ...(mode === 'auto' ? {} : { only: mode }),
+    dark: { roles: roles(n), gray: { anchors: anchors(n, false) } },
+    light: { roles: roles(l), gray: { anchors: anchors(l, true) } },
   })
+  if (mode === 'auto') {
+    // Message colors that differ by mode, added after makeColors (it does not take them)
+    const t = theme as unknown as { inputs: { light?: Record<string, string>; dark?: Record<string, string> } }
+    const colors = {
+      ...theme,
+      inputs: {
+        ...t.inputs,
+        light: { ...t.inputs.light, 'bg-user-message': l.user.bg, 'bg-assistant-message': l.assistant },
+        dark: { ...t.inputs.dark, 'bg-user-message': n.user.bg, 'bg-assistant-message': n.assistant },
+      },
+    } as unknown as ThemeSetArgs['colors']
+    // The glass follows the app's mode untinted (a tint is one raw color); the
+    // headings keep the dark palette's face, in the mode's own text color
+    const base: ThemeSetArgs = { colors, backdrop: { scene: 'blue-marble', glass: { blur: 8, opacity: veil } } }
+    const { color: _color, ...heading } = n.heading
+    const look: ThemeSetArgs = {
+      ...base,
+      style: {
+        Heading: heading,
+        UserMessage: { backgroundColor: 'bg-user-message', radius: 8, padding: 12 },
+        AssistantMessage: { backgroundColor: 'bg-assistant-message', radius: 8, padding: 12 },
+        ToolUse: { backgroundColor: 'surface-1', radius: 6, paddingX: 8 },
+      },
+    }
+    return { base, look, problems }
+  }
+  const p = mode === 'dark' ? n : l
   const base: ThemeSetArgs = {
     colors: theme,
+    overrideColorScheme: mode,
     backdrop: { scene: 'blue-marble', glass: { blur: 8, tint: p.glass, opacity: veil } },
   }
   const look: ThemeSetArgs = {
@@ -149,7 +233,70 @@ export const register: Register = (on, options) => {
   const pick = (table: Record<string, number>, key: unknown, fallback: number) =>
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
-  const gaugeOn = options.gauge !== false
+  // The settings, overridden by /blue-marble (kept in the store across sessions): a
+  // mod loaded for a session has no settings page, and the command lets anyone try
+  // every look without reinstalling.
+  const CHOICES: Record<string, readonly string[]> = {
+    palette: Object.keys(PALETTES),
+    paper: Object.keys(PAPER),
+    mode: ['auto', 'dark', 'light'],
+    sequence: Object.keys(SEQUENCE),
+    pace: Object.keys(PACE),
+    clouds: Object.keys(CLOUDS),
+    glow: Object.keys(GLOW),
+    nightglow: Object.keys(NIGHTGLOW),
+    brightness: Object.keys(BRIGHTNESS),
+    scale: Object.keys(SCALE),
+    veil: Object.keys(VEIL),
+    aurora: ['on', 'off'],
+    gauge: ['on', 'off'],
+    pointer: ['on', 'off'],
+    stars: ['on', 'off'],
+  }
+  let tune: Record<string, string> = {}
+  // Preview only, never stored: force the cold cache, or a context fill (0 to 1.2)
+  let coldForce: number | undefined
+  let fillForce: number | undefined
+  const opt = (k: string): unknown => tune[k] ?? options[k]
+  const on_ = (k: string) => opt(k) !== false && opt(k) !== 'off'
+
+  let gaugeOn = on_('gauge')
+  let problems: string[] = []
+  let base: ThemeSetArgs = {}
+  let look: ThemeSetArgs = {}
+  let tuning = { play: 7, clouds: 1.35, glow: 1, nightglow: 1, extras: 0, exposure: 0.62, scale: 0.5 }
+  const rebuild = () => {
+    const nk = opt('palette')
+    const pk = opt('paper')
+    const night = (typeof nk === 'string' && PALETTES[nk]) || LIMB
+    const paper = (typeof pk === 'string' && PAPER[pk]) || STRATUS
+    const mode: Mode = opt('mode') === 'dark' || opt('mode') === 'light' ? (opt('mode') as Mode) : 'auto'
+    const t = themeOf(night, paper, pick(VEIL, opt('veil'), 0.62), mode)
+    base = t.base
+    look = t.look
+    problems = t.problems
+    gaugeOn = on_('gauge')
+    tuning = {
+      // Sequence and pace share one value (a shader takes 8 at most)
+      play: pick(SEQUENCE, opt('sequence'), 0) + 7 * pick(PACE, opt('pace'), 1),
+      clouds: pick(CLOUDS, opt('clouds'), 1.35),
+      glow: pick(GLOW, opt('glow'), 1),
+      nightglow: pick(NIGHTGLOW, opt('nightglow'), 1),
+      // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
+      // storms, +16 context gauge, +32 light and +64 dark when the mode is forced;
+      // +8 cold cache is added when drawing.
+      extras:
+        (on_('stars') ? 1 : 0) +
+        (on_('aurora') ? 2 : 0) +
+        (on_('pointer') ? 4 : 0) +
+        (gaugeOn ? 16 : 0) +
+        (mode === 'light' ? 32 : 0) +
+        (mode === 'dark' ? 64 : 0),
+      exposure: pick(BRIGHTNESS, opt('brightness'), 0.62),
+      scale: pick(SCALE, opt('scale'), 0.5),
+    }
+  }
+  rebuild()
 
   // Context against the relaunch threshold: 0 to 1, then up to 1.2 past it. No
   // figure before the first reply or right after a compaction: 0.
@@ -160,30 +307,12 @@ export const register: Register = (on, options) => {
     fill = next
     return moved
   }
-  if (gaugeOn) {
-    on('session.measure', async ($, e, next) => {
-      if (e.changed.includes('context') && (await measure(() => $.session.model(), e.context))) {
-        $.ui.invalidate('ui.render')
-      }
-      return next(e)
-    })
-  }
-
-  const palette = PALETTES[typeof options.palette === 'string' ? options.palette : 'limb'] ?? LIMB
-  const { base, look, problems } = themeOf(palette, pick(VEIL, options.veil, 0.62))
-
-  const tuning = {
-    // Sequence and pace share one value (a shader takes 8 at most)
-    play: pick(SEQUENCE, options.sequence, 0) + 7 * pick(PACE, options.pace, 1),
-    clouds: pick(CLOUDS, options.clouds, 1.35),
-    glow: pick(GLOW, options.glow, 1),
-    nightglow: pick(NIGHTGLOW, options.nightglow, 1),
-    // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
-    // storms, +16 context gauge; +8 cold cache is added when drawing.
-    extras: (options.stars === false ? 0 : 1) + (options.aurora === false ? 0 : 2) + (options.pointer === false ? 0 : 4) + (gaugeOn ? 16 : 0),
-    exposure: pick(BRIGHTNESS, options.brightness, 0.62),
-    scale: pick(SCALE, options.scale, 0.5),
-  }
+  on('session.measure', async ($, e, next) => {
+    if (gaugeOn && e.changed.includes('context') && (await measure(() => $.session.model(), e.context))) {
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
 
   // Cold cache: no main-thread request for the cache's lifetime (1 h in the sessions
   // observed), as in matrix-rain. The Earth then turns to ice. The last request's
@@ -232,6 +361,16 @@ export const register: Register = (on, options) => {
   }).catch(($, e, next) => next(e))
 
   on('session.start', async ($, e, next) => {
+    try {
+      const saved = await $.store.get('tune')
+      if (saved && typeof saved === 'object') {
+        tune = saved as Record<string, string>
+        rebuild()
+      }
+      await $.command.register({ name: 'blue-marble', description: 'Change the Earth and palettes now: /blue-marble <setting> <value>, /blue-marble reset, /blue-marble with nothing lists them.' })
+    } catch (error) {
+      $.ui.log(String(error))
+    }
     if (gaugeOn) {
       try {
         await measure(() => $.session.model(), (await $.session.usage()).context)
@@ -295,6 +434,47 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // /blue-marble: lists the settings, sets one (kept), resets them; `cold` and `fill`
+  // preview the frozen Earth and the context gauge (this session only).
+  on('command.run', { command: 'blue-marble' }, async ($, e) => {
+    const [key = '', value = ''] = e.args.trim().toLowerCase().split(/\s+/)
+    const show = () =>
+      Object.entries(CHOICES)
+        .map(([k, vs]) => `${k}: ${opt(k) === true ? 'on' : opt(k) === false ? 'off' : String(opt(k) ?? '(default)')}  [${vs.join(', ')}]`)
+        .concat([`cold: ${coldForce === undefined ? 'auto' : coldForce ? 'on' : 'off'}  [auto, on, off]`, `fill: ${fillForce ?? 'auto'}  [auto, 0 to 1.2; 1 = the relaunch threshold]`])
+        .join('\n')
+    let text: string
+    if (key === '') {
+      text = `Blue Marble settings (/blue-marble <setting> <value>, /blue-marble reset):\n${show()}`
+    } else if (key === 'reset') {
+      tune = {}
+      coldForce = undefined
+      fillForce = undefined
+      text = 'Back to the plugin settings.'
+    } else if (key === 'cold') {
+      coldForce = value === 'on' ? 1 : value === 'off' ? 0 : undefined
+      text = `Frozen Earth (cold cache): ${value === 'on' || value === 'off' ? value : 'auto'}.`
+    } else if (key === 'fill') {
+      const n = Number(value)
+      fillForce = value === 'auto' || value === '' || !Number.isFinite(n) ? undefined : Math.min(Math.max(n, 0), 1.2)
+      text = fillForce === undefined ? 'Context gauge: live.' : `Context gauge at ${Math.round(fillForce * 100)}% of the relaunch threshold.`
+    } else if (CHOICES[key]?.includes(value)) {
+      tune = { ...tune, [key]: value }
+      text = `${key}: ${value}.`
+    } else {
+      return { text: `Unknown: ${key} ${value}. ${key in CHOICES ? `Values: ${CHOICES[key]?.join(', ')}.` : `Settings: ${Object.keys(CHOICES).join(', ')}, cold, fill, reset.`}` }
+    }
+    rebuild()
+    try {
+      await $.store.set('tune', tune)
+      await $.theme.set(look)
+    } catch (error) {
+      $.ui.log(String(error))
+    }
+    $.ui.invalidate('ui.render')
+    return { text }
+  })
+
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') {
       return next(e)
@@ -302,8 +482,10 @@ export const register: Register = (on, options) => {
     const { Shader, Svg } = $.ui.resolve(e)
     // The shader wraps the map below on a globe; the flat map shows alone under
     // Reduce Motion, on an app without shaders, or when the shader is refused.
+    // A previewed fill shows the ring even when the gauge is off.
+    const ring = fillForce !== undefined && !gaugeOn ? 16 : 0
     return (
-      <Shader module="./earth-shader.ts" values={{ ...tuning, fill, extras: tuning.extras + cold * 8 }}>
+      <Shader module="./earth-shader.ts" values={{ ...tuning, fill: fillForce ?? fill, extras: tuning.extras + ring + (coldForce ?? cold) * 8 }}>
         <Svg source={EARTH_MAP} alt="A map of the Earth: deep blue oceans, green and sand-colored continents, white poles" />
       </Shader>
     )

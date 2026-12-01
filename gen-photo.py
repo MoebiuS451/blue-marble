@@ -183,7 +183,11 @@ svg = (
     f'<mask id="k"><path fill="#fff" fill-rule="evenodd" filter="url(#s)" d="{coast}"/></mask></defs>'
     f'<g mask="url(#k)"><rect width="360" height="180" fill="{base}"/><g filter="url(#b)">'
     + ''.join(layers)
-    + '</g></g></svg>'
+    + '</g></g>'
+    # Mode marks: two specks at the poles (unseen on the globe), black, white when the
+    # app shows light. The shader reads them to know the app's mode (it has no other way).
+    + '<style>.m{fill:#000}@media (prefers-color-scheme: light){.m{fill:#fff}}</style><rect class="m" width="2" height="1"/><rect class="m" y="179" width="2" height="1"/>'
+    + '</svg>'
 )
 print(f'W={W} K={K} tol={TOL}: {len(svg)} characters (limit {LIMIT}); coast {len(coast)}; layers', [len(l) for l in layers])
 if len(svg) > LIMIT:

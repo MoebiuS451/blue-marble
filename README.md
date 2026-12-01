@@ -1,99 +1,186 @@
 # Blue Marble
 
-*[Version française](README.fr.md)*
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
+[![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
+[![Version](https://img.shields.io/badge/version-0.1.21-blue.svg)](.claude-plugin/plugin.json)
+[![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
+[![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#light-and-dark)
+
+*The Earth seen from orbit behind the Claude desktop app.* A Claude Code mod.
+
+English | [Français](README.fr.md)
 
 ![Close-up over the limb with a thread in the default Limb palette, the frozen Earth on a cold cache, the night side with an aurora, sunrise; all with the context ring](docs/preview.png?v=2026-11-30)
 
-A Claude Code mod that puts the Earth, seen from orbit, behind the Claude desktop app. The globe is traced on
-the GPU pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of
-clouds that turn apart from the ground, a faint cold glow in the night clouds and an aurora, the Moon, the Sun
-rising from behind the planet with its lens flare. Six slow camera sequences play in a loop, each fading
-through black: **glint, disc, quarter, limb, night, sunrise**. The conversation sits on dark glass over it.
+**Try it in a browser**: [web-version/index.html](web-version/index.html) runs the same shader live in a page, with the pointer, following your system's light or dark mode ([open it directly](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html)).
 
-Move the pointer over the globe and a thunderstorm follows it, lightning flickering inside the clouds. Click
-and a cyclone winds up round a clear eye, then unwinds over half a minute; up to four live at once.
+## What it does
 
-An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the PlayStation 3 (firmware 2.10,
-2007), which used NASA's Blue Marble imagery. This is an independent work: no image or code from it.
+- **A globe traced on the GPU**, pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of clouds that turn apart from the ground, a faint cold glow in the night clouds and an aurora, the Moon, the Sun rising from behind the planet with its lens flare.
+- **Six slow camera sequences** in a loop, each fading through black: **glint, disc, quarter, limb, night, sunrise**; or hold one.
+- **The app's light or dark mode, followed** (see [Light and dark](#light-and-dark)): in light, the whole scene shows as its photographic negative.
+- **Four dark palettes and three light ones** for the conversation over the Earth, with a glass of adjustable transparency.
+- **The context gauge, an orbit ring.** A thin ring round the Earth fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window): green, amber from 60%, red past it, with a second lap and a slow pulse. Hidden on the limb sequence.
+- **Cold cache.** After an hour without a request (the prompt cache's lifetime) the whole planet turns to ice: one cold blue scale instead of its colours, or blue ink on pale paper in light. It thaws at the next request.
+- **The pointer.** A thunderstorm follows it over the globe, lightning flickering inside the clouds. A click winds up a cyclone round a clear eye, which unwinds over half a minute; up to four live at once.
+
+An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the PlayStation 3 (firmware 2.10, 2007), which used NASA's Blue Marble imagery. This is an independent work: no image or code from it.
+
+## The conversation over the Earth
+
+Mockups of the thread in each palette, over a real render of the Earth (the app's own layout differs in detail):
+
+![The four dark palettes (limb, terminator, mission, aurora) and the three light ones over the negative (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
+
+The four glass settings, from `transparent` to `frosted`, in dark (limb) and light (stratus):
+
+![The glass behind the conversation: transparent, clear, normal, frosted, in dark and light](docs/mockup-glass.png?v=2026-12-01)
 
 ## Install
 
-In a terminal, with Claude Code 2.1.275 or later:
+Requirements: Claude Code 2.1.275 or later, through the Claude desktop app or the CLI. The repository is public: no GitHub account is needed. The plugin is named `blue-marble`; its marketplace is this repository, `MoebiuS451/claude-desktop-blue-marble`.
 
-```sh
+### In the Claude desktop app (Code tab)
+
+`/plugin` does not run in the desktop app's prompt box: install through the app's menus.
+
+1. Click **+** next to the prompt box, then **Plugins**.
+2. Choose **Add marketplace** and enter `MoebiuS451/claude-desktop-blue-marble`.
+3. Choose **Add plugin**, then **blue-marble**, and accept the user scope.
+4. Quit the app completely (including its notification-area icon) and reopen it: each thread keeps the plugin version it started with.
+
+### In a terminal (PowerShell, or a shell on macOS or Linux)
+
+1. Add the marketplace:
+
+```
 claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
+```
+
+2. Install the plugin (user scope):
+
+```
 claude plugin install blue-marble@blue-marble
 ```
 
-Or, at the Claude Code prompt: `/plugin install blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`.
+3. Check:
 
-Then start a new session in the Claude desktop app. Another theme mod that draws the backdrop (such as
-matrix-rain) competes with this one: disable it first.
+```
+claude plugin list
+```
 
-Updates: a third-party marketplace does not update itself by default. Turn it on with `"autoUpdate": true`
-on the marketplace; the desktop app also starts Claude Code with `DISABLE_AUTOUPDATER=1`, and
-`"env": { "FORCE_AUTOUPDATE_PLUGINS": "1" }` in `~/.claude/settings.json` restores plugin updates. Or run
-`claude plugin marketplace update blue-marble` by hand.
+Expected: `blue-marble@blue-marble`, `Scope: user`, `Status: enabled`.
+
+4. Quit the Claude app completely and reopen it, or start a new terminal session.
+
+Installed at the user scope from a terminal, the mod also loads in the desktop app's threads.
+
+**Inside a Claude Code terminal session**, the same in one line: `/plugin install blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`. If you use the two `/plugin` commands instead (`/plugin marketplace add …`, then `/plugin install …`), send them **one at a time**: wait for the first to finish (answer `y` to *Add marketplace?*); pasted together, the second line is not run.
+
+Use one background mod at a time: turn off any other background theme (such as matrix-rain).
+
+### Update
+
+```
+claude plugin marketplace update blue-marble
+```
+
+```
+claude plugin update blue-marble@blue-marble
+```
+
+Then restart the app. The **Update** button on the plugin's page in the desktop app compares with the local copy of the marketplace, not with GitHub: it stays greyed out until the first command above has run.
+
+### Automatic updates
+
+For a third-party marketplace, automatic updates are off by default. To turn them on, merge into `~/.claude/settings.json` (`%USERPROFILE%\.claude\settings.json` on Windows):
+
+```json
+{
+  "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
+  "extraKnownMarketplaces": {
+    "blue-marble": {
+      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-blue-marble" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+`FORCE_AUTOUPDATE_PLUGINS` is needed with the desktop app, which starts Claude Code with auto-updates off.
+
+### Uninstall
+
+```
+claude plugin uninstall blue-marble@blue-marble
+```
 
 ## Settings
 
-`claude plugin configure blue-marble@blue-marble`, or the app's plugin settings.
+Two ways to change them:
 
-| Setting | Values | Default | Effect |
-| --- | --- | --- | --- |
-| `palette` | `limb`, `terminator`, `mission`, `aurora` | `limb` | Interface colors: atmosphere blue; sunrise amber with serif headings; neutral graphite with mono headings; deep teal with aurora green and violet |
-| `sequence` | `cycle`, `glint`, `disc`, `quarter`, `limb`, `night`, `sunrise` | `cycle` | Play all six in turn, or hold one |
-| `pace` | `slow`, `normal`, `fast` | `normal` | About 80, 48 or 30 seconds a sequence |
-| `clouds` | `none`, `light`, `normal`, `heavy` | `heavy` | Cloud cover |
-| `glow` | `soft`, `normal`, `strong` | `normal` | Atmosphere, sun glare, lens flare |
-| `nightglow` | `off`, `soft`, `normal`, `bright` | `normal` | Faint phosphorescence of the clouds on the night side |
-| `brightness` | `dim`, `normal`, `bright` | `normal` | Exposure of the Earth behind the text |
-| `scale` | `large`, `medium`, `small`, `smaller`, `tiny` | `small` | Size of the Earth on screen: 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence |
-| `veil` | `transparent`, `clear`, `normal`, `frosted` | `normal` | How much the dark glass behind the conversation dims the Earth (same blur): about 70%, 55%, 38%, 22% of the picture shows through |
-| `gauge` | `true`, `false` | `true` | Context gauge: a thin orbit ring that fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70%); green, amber from 60%, red past it with a second lap and a slow pulse. Hidden on the limb sequence |
-| `pointer` | `true`, `false` | `true` | Storms under the pointer, cyclones on click |
+1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **blue-marble** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **blue-marble**, **Configure**. From a shell: `claude plugin configure blue-marble@blue-marble`. These are kept by Claude Code and apply to every new thread.
+2. **The command, live.** In any thread, `/blue-marble` lists the settings and their current values; `/blue-marble <setting> <value>` changes one at once, for example `/blue-marble sequence night`, `/blue-marble palette aurora`, `/blue-marble veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/blue-marble reset`. Two previews last for the thread only: `/blue-marble cold on` (the frozen Earth) and `/blue-marble fill 1.05` (the ring past the threshold). The command also works where the app shows no settings page, such as a mod loaded for one session.
 
-When the prompt cache has gone cold (no request in the thread for an hour, the cache's lifetime), the whole
-planet turns to ice: one cold blue scale instead of its colours. It thaws at the next request.
-| `aurora` | `true`, `false` | `true` | Aurora during the night sequence |
-| `stars` | `true`, `false` | `true` | Faint stars (the original showed none) |
+| Setting (command name) | Values (default in bold) | What it does |
+| :-- | :-- | :-- |
+| Light or dark (`mode`) | **auto**, dark, light | auto follows the app. dark or light forces one and tints the glass to the palette. |
+| Dark palette (`palette`) | **limb**, terminator, mission, aurora | The conversation in dark mode. limb: blue-black, atmosphere-blue accent. terminator: warmer, sunrise-amber accent, serif headings. mission: neutral graphite, mono headings. aurora: deep teal-black, aurora-green accent, violet highlights. |
+| Light palette (`paper`) | **stratus**, albedo, cyanotype | The conversation in light mode. stratus: cool grey-blue page, atmosphere-blue accent. albedo: white page, graphite ink, burnt-orange accent, serif headings. cyanotype: blueprint white, Prussian-blue ink, mono headings. |
+| Sequence (`sequence`) | **cycle**, glint, disc, quarter, limb, night, sunrise | Play all six in turn, or hold one. |
+| Pace (`pace`) | slow, **normal**, fast | About 80, 48 or 30 seconds a sequence. |
+| Clouds (`clouds`) | none, light, normal, **heavy** | Cloud cover. |
+| Glow (`glow`) | soft, **normal**, strong | Atmosphere, sun glare, lens flare. |
+| Night glow (`nightglow`) | off, soft, **normal**, bright | Faint phosphorescence of the clouds on the night side. |
+| Brightness (`brightness`) | dim, **normal**, bright | Exposure of the Earth behind the text. |
+| Earth size (`scale`) | large, medium, **small**, smaller, tiny | 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence. |
+| Glass (`veil`) | transparent, clear, **normal**, frosted | How much the glass veils the Earth behind the conversation, same blur (see the mockups above). |
+| Aurora (`aurora`) | **on**, off | Aurora round the north pole during the night sequence. |
+| Context gauge (`gauge`) | **on**, off | The orbit ring. |
+| Pointer storms (`pointer`) | **on**, off | Storms under the pointer, cyclones on click. |
+| Stars (`stars`) | **on**, off | Faint stars (the original showed none). |
+
+### Light and dark
+
+With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Dark mode is the Earth in true colours over the black of space. Light mode is the same scene as its photographic negative, as on a contact sheet: white space, a sand-and-amber planet, dark stars; the context ring keeps its own colours. Each mode has its own palettes, chosen separately (`palette`, `paper`). `dark` or `light` forces one mode whatever the app shows. Under Reduce Motion or on a weak GPU, the flat map shows in true colours in both modes.
 
 ## Requirements
 
-The Claude desktop app with a GPU that plays theme shaders: the shader costs about 9 ms a frame at 30 fps on a
-fast GPU. On a weak GPU, under Reduce Motion, or where shaders are off, the app shows the flat world map
-instead, as a faint dark silhouette. Not available on mobile: the Claude mobile apps do not install plugins.
+The Claude desktop app with a GPU that plays theme shaders: the shader costs about 10 ms a frame at 30 fps on a fast GPU. On a weak GPU, under Reduce Motion, or where shaders are off, the app shows the flat world map instead, as a faint dark silhouette. Not available on mobile: the Claude mobile apps do not install plugins.
 
-## What the mod changes
+## How it works
+
+The app's backdrop takes no bitmap: only pure-vector SVG (at most 131 072 characters) and a shader that can read that SVG. So the land is NASA's Blue Marble Next Generation mosaic, posterized to a few colors and traced to vector layers (`gen-photo.py`), cut along Natural Earth 1:50m coastlines; the sea is left transparent and painted by the shader, which wraps the map on a sphere. Clouds, lightning and cyclones are procedural. The shader learns the app's light or dark mode by reading two specks at the poles of that map, which turn white in light mode.
 
 | Hook | Effect |
 | --- | --- |
-| `session.start` | Sets the theme: colors, message styles, the glass over the backdrop; reads the last request time kept for the thread |
+| `session.start` | Sets the theme (colors, message styles, the glass over the backdrop), registers `/blue-marble`, reads the settings it keeps and the last request time kept for the thread |
 | `session.measure` | Reads the context size, for the gauge |
 | `turn.step` | Notes the time of each main-thread request (cold-cache ice) in the mod's own store |
 | `classic.SessionStart` | On a resumed thread, reads how long since its last reply |
+| `command.run` | Answers `/blue-marble` |
 | `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |
 
-No network access, no process, no file read or written but one: for a thread the mod has no request time for, it reads the last-modified time (never the content) of that thread's own transcript, to tell a cold cache. The only state kept is the time of each thread's last request, in the mod's own store, forgotten after three days.
+No network access, no process, no file read or written but one: for a thread the mod has no request time for, it reads the last-modified time (never the content) of that thread's own transcript, to tell a cold cache. The only state kept is the settings changed by `/blue-marble` and the time of each thread's last request, in the mod's own store; request times are forgotten after three days.
 
-## How it is made
-
-The app's backdrop takes no bitmap: only pure-vector SVG (at most 131 072 characters) and a shader that can
-read that SVG. So the land is NASA's Blue Marble Next Generation mosaic, posterized to a few colors and traced
-to vector layers (`gen-photo.py`), cut along Natural Earth 1:50m coastlines; the sea is left transparent and
-painted by the shader, which wraps the map on a sphere. Clouds, lightning and cyclones are procedural.
-
-- `hooks/earth-shader.ts`: the shader (TypeScript against `claude-code/shader`).
-- `hooks/register.tsx`: the theme and the backdrop.
+- `hooks/earth-shader.ts`: the shader (TypeScript against `claude-code/shader`), checked by `claude plugin validate`.
+- `hooks/register.tsx`: the theme, the settings, the command and the backdrop.
 - `hooks/scene.ts`: the generated map; `docs/map-preview.svg` is the same map, to look at.
 - `gen-photo.py`: builds the map (Pillow, NumPy, SciPy, scikit-image).
-- `tools/preview.html`, `tools/shoot.ps1`: a WebGL copy of the shader to render frames outside the app.
+- `tools/preview.html`: a WebGL copy of the shader to render frames outside the app (`light=1` the negative); `shoot.ps1` renders stills, `mockups.ps1` the mockups above, `make-web.ps1` builds `web-version/index.html` from it.
 
 ## Credits and licence
 
+- Author: **Olivier BERTHIER Msc** ([MoebiuS451](https://github.com/MoebiuS451)).
+- Code: MIT, © Olivier BERTHIER Msc 2026. See [LICENSE](LICENSE).
 - Land imagery: NASA Earth Observatory, *Blue Marble: Next Generation* (July 2004), public domain.
-- Coastlines: [Natural Earth](https://www.naturalearthdata.com/) 1:50m land, public domain, read from the
-  [world-atlas](https://github.com/topojson/world-atlas) TopoJSON.
+- Coastlines: [Natural Earth](https://www.naturalearthdata.com/) 1:50m land, public domain, read from the [world-atlas](https://github.com/topojson/world-atlas) TopoJSON.
 - `hooks/make-colors.js`: color helper from the Claude Code plugin-authoring skill.
 
-Code: MIT, © Olivier BERTHIER Msc.
+## Links
+
+- Repository: [MoebiuS451/claude-desktop-blue-marble](https://github.com/MoebiuS451/claude-desktop-blue-marble)
+- Live web version: [web-version/index.html](web-version/index.html)
+- Other Claude desktop themes by the same author: [claude-desktop-fourfiveone](https://github.com/MoebiuS451/claude-desktop-fourfiveone), [claude-desktop-event-horizon](https://github.com/MoebiuS451/claude-desktop-event-horizon), [claude-desktop-matrix-rain](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
+- Claude Code: [plugins](https://code.claude.com/docs/en/plugins), [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces), [discover plugins](https://code.claude.com/docs/en/discover-plugins)

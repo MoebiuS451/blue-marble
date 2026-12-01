@@ -4,9 +4,10 @@
 // turn on their own, a faint glow in the night clouds, an aurora, the Moon, the Sun and its flare.
 // Six camera sequences play in a loop, each fading in and out of black.
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
+// It follows the app's mode: in light it shows its photographic negative.
 import {
   abs, atan, buffer, clamp, cos, dot, exp, floor, fract, fwidth, int, length, max, min, mix, mod,
-  composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, table,
+  composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, step, table,
   time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 import type { Buffer, int as Int, vec2 as V2, vec3 as V3 } from 'claude-code/shader'
@@ -17,7 +18,8 @@ const v = values({
   clouds: [0, 1.5],   // cloud cover
   glow: [0, 1.5],     // atmosphere, sun glare, lens flare
   nightglow: [0, 1.5], // faint glow of the clouds on the night side
-  extras: [0, 31],    // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice), +16 context gauge
+  extras: [0, 127],   // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice), +16 context gauge,
+                      // +32 light forced, +64 dark forced (else the app's mode, read off the scene)
   exposure: [0.3, 1.2],
   scale: [0.2, 1.2],  // size of the Earth on screen: 1 the framing as designed, 0.5 half
 })
@@ -457,12 +459,19 @@ const earth = picture(px => {
   }
   col = vec3(col + (vec3(1.0, 0.9, 0.75) * rays + ghosts) * on)
 
+  // Light mode: forced by the mod (+32, or +64 for dark), or read off the two specks
+  // at the poles of the map under the shader, which turn white when the app shows
+  // light (scene.ts). In light the whole picture becomes its photographic negative.
+  const sceneLight = step(0.5, min(scene.sample(vec2(0.0028, 0.0028)).r, scene.sample(vec2(0.0028, 0.9972)).r))
+  const light = max(mod(floor(v.extras / 32), 2), sceneLight) * (1 - mod(floor(v.extras / 64), 2))
+
   // Cold cache: the whole planet freezes. Every colour goes to one icy blue scale,
-  // from deep navy in the shadows to a pale cyan white on the brightest clouds.
+  // from deep navy in the shadows to a pale cyan white on the brightest clouds. In
+  // light the negative is frozen after it instead (blue ink on pale paper, below).
   const coldOn = mod(floor(v.extras / 8), 2)
   const lum = dot(col, vec3(0.2126, 0.7152, 0.0722))
   const ice = vec3(mix(vec3(vec3(0.42, 0.68, 1.0) * lum * 1.15), vec3(vec3(0.86, 0.95, 1.0) * lum), smoothstep(0.25, 1.1, lum)))
-  col = vec3(mix(col, ice, coldOn))
+  col = vec3(mix(col, ice, coldOn * (1 - light)))
 
   // Context gauge: a thin orbit ring round the Earth, drawn as an arc that fills
   // with the context, green to 60% of the relaunch threshold, amber to it, red
@@ -488,7 +497,9 @@ const earth = picture(px => {
   const green = vec3(0.32, 0.86, 0.55)
   const amber = vec3(1.0, 0.76, 0.28)
   const red = vec3(1.0, 0.3, 0.22)
-  const gaugeTint = vec3(mix(vec3(mix(green, amber, smoothstep(0.55, 0.65, fl))), red, smoothstep(0.95, 1.0, fl)))
+  const tint0 = vec3(mix(vec3(mix(green, amber, smoothstep(0.55, 0.65, fl))), red, smoothstep(0.95, 1.0, fl)))
+  // In light the ring is drawn in its complement, so the negative shows it in its own colours
+  const gaugeTint = vec3(mix(tint0, vec3(vec3(1) - tint0), light))
   const pulse = fl >= 1 ? 0.75 + 0.25 * sin(time * 1.6) : 1
   const aa = max(fwidth(rr), 0.0001)
   const lap1 = (1 - smoothstep(aa * 0.7, aa * 1.7, abs(rr - ringR))) + exp(-abs(rr - ringR) / (aa * 5)) * 0.25
@@ -498,13 +509,21 @@ const earth = picture(px => {
   // Only near the ring: far off, the ring's plane seen edge-on would smear a line
   const near = rr < ringR * 1.25 && tr < camD + 3 ? 1 : 0
   const ringShow = gaugeOn * front * near * smoothstep(1.7, 2.1, camD) * fade
+  const ringInk = (lap1 * mix(0.08, 0.9, done1) + lap2 * done2 * 0.8) * ringShow
   col = vec3(col + (gaugeTint * (lap1 * mix(0.08, 0.9, done1) + lap2 * done2 * 0.8) * pulse + vec3(0.6, 0.7, 0.8) * lap1 * (1 - done1) * 0.06) * ringShow)
 
   // Exposure, a gentle tone curve, back to display gamma, and the fade
   const exposed = vec3(col * v.exposure)
   const toned = vec3(vec3(1) - vec3(exp(vec3(-exposed * 1.5))))
-  const out = vec3(sqrt(max(toned, 0)) * fade)
-  return vec4(out, 1)
+  const shown = vec3(sqrt(max(toned, 0)))
+  const neg = vec3(mix(shown, vec3(vec3(1) - shown), light))
+  // Cold on the light scene: the negative's tones onto Prussian-blue ink over pale paper
+  const nl = dot(neg, vec3(0.2126, 0.7152, 0.0722))
+  const inked = vec3(mix(vec3(0.1, 0.27, 0.5), vec3(0.94, 0.97, 1.0), nl))
+  // (the ring keeps its colours, as on the dark frozen Earth)
+  const out = vec3(mix(neg, inked, coldOn * light * (1 - clamp(ringInk * 1.5, 0, 1))))
+  // The fade goes to black, or to white in light
+  return vec4(vec3(mix(vec3(light), out, fade)), 1)
 })
 
 export default shader({ fps: 30, passes: [detailMap, cloudMap, storm, earth] })
