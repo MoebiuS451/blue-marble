@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.1.22-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.23-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#light-and-dark)
 
@@ -12,7 +12,7 @@ English | [Français](README.fr.md)
 
 ![Close-up over the limb with a thread in the default Limb palette, the frozen Earth on a cold cache, the night side with an aurora, sunrise; all with the context ring](docs/preview.png?v=2026-11-30)
 
-**Try it in a browser**: [web-version/index.html](web-version/index.html) runs the same shader live in a page, with the pointer, following your system's light or dark mode ([open it directly](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html)).
+**Try it in a browser**: [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html) runs the same shader live in a page, with the pointer, dark by default (`?mode=light` for the light mode, `?mode=auto` to follow the system).
 
 ## What it does
 
@@ -180,6 +180,6 @@ No network access, no process, no file read or written but one: for a thread the
 ## Links
 
 - Repository: [MoebiuS451/claude-desktop-blue-marble](https://github.com/MoebiuS451/claude-desktop-blue-marble)
-- Live web version: [web-version/index.html](web-version/index.html)
+- Live web version: [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html)
 - Other Claude desktop themes by the same author: [claude-desktop-fourfiveone](https://github.com/MoebiuS451/claude-desktop-fourfiveone), [claude-desktop-event-horizon](https://github.com/MoebiuS451/claude-desktop-event-horizon), [claude-desktop-matrix-rain](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 - Claude Code: [plugins](https://code.claude.com/docs/en/plugins), [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces), [discover plugins](https://code.claude.com/docs/en/discover-plugins)

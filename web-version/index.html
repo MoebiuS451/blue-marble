@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Blue Marble</title>
+<title>Desktop Blue Marble</title>
 <style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}canvas{width:100vw;height:100vh}#cap{position:fixed;left:12px;top:8px;font:12px/1.4 system-ui,sans-serif;color:#9fb3c8;opacity:.55;text-decoration:none}body.light #cap{color:#4a3a28}#cap:hover{opacity:.9}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
@@ -218,10 +218,10 @@ function setup(img) {
 // Query: seq=0 cycles the six sequences (default) | 1-6 holds one (glint, disc, quarter,
 //        limb, night, sunrise); pace=48 seconds a sequence; scale=0.5 Earth size (1 large);
 //        clouds=1.35 glow=1 nightglow=1 exposure=0.62 stars=1 aurora=1; fill=0.4 the gauge
-//        (0 hides its arc); cold=1 frozen; mode=auto (default, follows the system) | light | dark;
+//        (0 hides its arc); cold=1 frozen; mode=dark (default) | light | auto (follows the system);
 //        clean=1 hides the caption
 const mq = matchMedia('(prefers-color-scheme: light)')
-const mode = Q.get('mode') || 'auto'
+const mode = Q.get('mode') || 'dark'
 let light = 0
 const applyMode = () => {
   light = mode === 'light' || (mode === 'auto' && mq.matches) ? 1 : 0
@@ -257,7 +257,7 @@ const img = new Image()
 img.onload = () => { const d = setup(img); if (d) live(d) }
 img.src = MAP
 </script>
-<a id="cap" href="https://github.com/MoebiuS451/claude-desktop-blue-marble">Blue Marble · a Claude Code mod · MIT · map: NASA Blue Marble, Natural Earth</a>
+<a id="cap" href="https://github.com/MoebiuS451/claude-desktop-blue-marble">Desktop Blue Marble · a Claude Code mod · MIT · map: NASA Blue Marble, Natural Earth</a>
 <script>if (new URLSearchParams(location.search).get('clean') === '1') document.getElementById('cap').remove()</script>
 </body>
 </html>

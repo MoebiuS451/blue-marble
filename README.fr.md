@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.1.22-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.23-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#clair-et-sombre)
 
@@ -12,7 +12,7 @@
 
 ![Gros plan sur le limbe avec un fil dans la palette par défaut Limb, Terre gelée au cache froid, face nocturne avec aurore, lever de soleil ; anneau de contexte partout](docs/preview.png?v=2026-11-30)
 
-**Essayer dans un navigateur** : [web-version/index.html](web-version/index.html) fait tourner le même shader en direct dans une page, avec le pointeur, en suivant le mode clair ou sombre du système ([l'ouvrir directement](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html)).
+**Essayer dans un navigateur** : [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html) fait tourner le même shader en direct dans une page, avec le pointeur, en mode sombre par défaut (`?mode=light` pour le mode clair, `?mode=auto` pour suivre le système).
 
 ## Ce qu'il fait
 
@@ -180,6 +180,6 @@ Aucun accès réseau, aucun processus, aucun fichier lu ni écrit sauf un : pour
 ## Liens
 
 - Dépôt : [MoebiuS451/claude-desktop-blue-marble](https://github.com/MoebiuS451/claude-desktop-blue-marble)
-- Version web en direct : [web-version/index.html](web-version/index.html)
+- Version web en direct : [web-version/index.html](https://raw.githack.com/MoebiuS451/claude-desktop-blue-marble/main/web-version/index.html)
 - Autres thèmes Claude desktop du même auteur : [claude-desktop-fourfiveone](https://github.com/MoebiuS451/claude-desktop-fourfiveone), [claude-desktop-event-horizon](https://github.com/MoebiuS451/claude-desktop-event-horizon), [claude-desktop-matrix-rain](https://github.com/MoebiuS451/claude-desktop-matrix-rain)
 - Claude Code : [plugins](https://code.claude.com/docs/en/plugins), [marketplaces de plugins](https://code.claude.com/docs/en/plugin-marketplaces), [découvrir des plugins](https://code.claude.com/docs/en/discover-plugins)
