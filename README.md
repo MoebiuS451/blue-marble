@@ -33,7 +33,7 @@ Mockups of the thread in each palette, over a real render of the Earth (the app'
 
 ![The four dark palettes (limb, terminator, mission, aurora) and the three light ones over the negative (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
 
-The four glass settings, from `transparent` to `frosted`, in dark (limb) and light (stratus):
+The four glass settings, from `transparent` to `frosted`, in dark (limb) and light (albedo):
 
 ![The glass behind the conversation: transparent, clear, normal, frosted, in dark and light](docs/mockup-glass.png?v=2026-12-01)
 
@@ -127,7 +127,7 @@ Two ways to change them:
 | :-- | :-- | :-- |
 | Light or dark (`mode`) | **auto**, dark, light | auto follows the app. dark or light forces one and tints the glass to the palette. |
 | Dark palette (`palette`) | **limb**, terminator, mission, aurora | The conversation in dark mode. limb: blue-black, atmosphere-blue accent. terminator: warmer, sunrise-amber accent, serif headings. mission: neutral graphite, mono headings. aurora: deep teal-black, aurora-green accent, violet highlights. |
-| Light palette (`paper`) | **stratus**, albedo, cyanotype | The conversation in light mode. stratus: cool grey-blue page, atmosphere-blue accent. albedo: white page, graphite ink, burnt-orange accent, serif headings. cyanotype: blueprint white, Prussian-blue ink, mono headings. |
+| Light palette (`paper`) | stratus, **albedo**, cyanotype | The conversation in light mode. stratus: cool grey-blue page, atmosphere-blue accent. albedo: white page, graphite ink, burnt-orange accent, serif headings. cyanotype: blueprint white, Prussian-blue ink, mono headings. |
 | Sequence (`sequence`) | **cycle**, glint, disc, quarter, limb, night, sunrise | Play all six in turn, or hold one. |
 | Pace (`pace`) | slow, **normal**, fast | About 80, 48 or 30 seconds a sequence. |
 | Clouds (`clouds`) | none, light, normal, **heavy** | Cloud cover. |

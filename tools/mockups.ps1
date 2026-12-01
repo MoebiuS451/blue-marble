@@ -29,7 +29,7 @@ foreach ($p in 'stratus', 'albedo', 'cyanotype') {
 }
 foreach ($v in @(@('transparent', 0.3), @('clear', 0.45), @('normal', 0.62), @('frosted', 0.78))) {
   Save-Shot 'mockup.html' "bg=shots/bg-dark.png&mode=dark&pal=limb&veil=$($v[1])&tag=Glass: $($v[0]) ($($v[1]))" "gl-d-$($v[0])"
-  Save-Shot 'mockup.html' "bg=shots/bg-light.png&mode=light&pal=stratus&veil=$($v[1])&tag=Glass: $($v[0]) ($($v[1]))" "gl-l-$($v[0])"
+  Save-Shot 'mockup.html' "bg=shots/bg-light.png&mode=light&pal=albedo&veil=$($v[1])&tag=Glass: $($v[0]) ($($v[1]))" "gl-l-$($v[0])"
 }
 $glass = 'gl-d-transparent', 'gl-d-clear', 'gl-d-normal', 'gl-d-frosted', 'gl-l-transparent', 'gl-l-clear', 'gl-l-normal', 'gl-l-frosted'
 python -I $tile $shots (Join-Path $root 'docs\mockup-palettes.png') 4 @pal

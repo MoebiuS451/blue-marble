@@ -145,7 +145,7 @@ const PAPER: Record<string, Palette> = {
     heading: { fontFamily: ['mono'], fontWeight: 'medium', letterSpacing: 1.5, color: '#0f2a44' },
   },
 }
-const STRATUS = PAPER.stratus as Palette
+const ALBEDO = PAPER.albedo as Palette
 
 type Mode = 'auto' | 'dark' | 'light'
 
@@ -269,7 +269,7 @@ export const register: Register = (on, options) => {
     const nk = opt('palette')
     const pk = opt('paper')
     const night = (typeof nk === 'string' && PALETTES[nk]) || LIMB
-    const paper = (typeof pk === 'string' && PAPER[pk]) || STRATUS
+    const paper = (typeof pk === 'string' && PAPER[pk]) || ALBEDO
     const mode: Mode = opt('mode') === 'dark' || opt('mode') === 'light' ? (opt('mode') as Mode) : 'auto'
     const t = themeOf(night, paper, pick(VEIL, opt('veil'), 0.62), mode)
     base = t.base

@@ -41,7 +41,7 @@
         "albedo",
         "cyanotype"
       ],
-      "default": "stratus"
+      "default": "albedo"
     },
     "sequence": {
       "type": "string",

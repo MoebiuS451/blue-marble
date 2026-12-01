@@ -33,7 +33,7 @@ Maquettes du fil dans chaque palette, sur un vrai rendu de la Terre (la mise en 
 
 ![Les quatre palettes sombres (limb, terminator, mission, aurora) et les trois claires sur le négatif (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
 
-Les quatre réglages du verre, de `transparent` à `frosted`, en sombre (limb) et en clair (stratus) :
+Les quatre réglages du verre, de `transparent` à `frosted`, en sombre (limb) et en clair (albedo) :
 
 ![Le verre derrière la conversation : transparent, clear, normal, frosted, en sombre et en clair](docs/mockup-glass.png?v=2026-12-01)
 
@@ -127,7 +127,7 @@ Deux voies :
 | :-- | :-- | :-- |
 | Clair ou sombre (`mode`) | **auto**, dark, light | auto suit l'app. dark ou light en impose un et teinte le verre à la palette. |
 | Palette sombre (`palette`) | **limb**, terminator, mission, aurora | La conversation en mode sombre. limb : noir bleuté, accent bleu atmosphère. terminator : plus chaud, accent ambre de lever de soleil, titres à empattements. mission : graphite neutre, titres à chasse fixe. aurora : noir sarcelle, accent vert d'aurore, touches violettes. |
-| Palette claire (`paper`) | **stratus**, albedo, cyanotype | La conversation en mode clair. stratus : page gris-bleu froid, accent bleu atmosphère. albedo : page blanche, encre graphite, accent orange brûlé, titres à empattements. cyanotype : blanc de bleu d'architecte, encre bleu de Prusse, titres à chasse fixe. |
+| Palette claire (`paper`) | stratus, **albedo**, cyanotype | La conversation en mode clair. stratus : page gris-bleu froid, accent bleu atmosphère. albedo : page blanche, encre graphite, accent orange brûlé, titres à empattements. cyanotype : blanc de bleu d'architecte, encre bleu de Prusse, titres à chasse fixe. |
 | Séquence (`sequence`) | **cycle**, glint, disc, quarter, limb, night, sunrise | Les six à tour de rôle, ou une seule tenue. |
 | Rythme (`pace`) | slow, **normal**, fast | Environ 80, 48 ou 30 secondes par séquence. |
 | Nuages (`clouds`) | none, light, normal, **heavy** | Couverture nuageuse. |

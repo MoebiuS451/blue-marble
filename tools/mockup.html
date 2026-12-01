@@ -96,7 +96,7 @@ const LIGHT = {
 }
 const Q = new URLSearchParams(location.search)
 const light = Q.get('mode') === 'light'
-const name = Q.get('pal') || (light ? 'stratus' : 'limb')
+const name = Q.get('pal') || (light ? 'albedo' : 'limb')
 const h = (light ? LIGHT : DARK)[name]
 const veil = parseFloat(Q.get('veil') || '0.62')
 const r = document.documentElement.style
