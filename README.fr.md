@@ -1,9 +1,8 @@
-# Blue Marble
-
+# Desktop Blue Marble
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.1.21-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.22-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#clair-et-sombre)
 
@@ -39,7 +38,7 @@ Les quatre réglages du verre, de `transparent` à `frosted`, en sombre (limb) e
 
 ## Installation
 
-Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur ou en ligne de commande. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `blue-marble` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-blue-marble`.
+Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur ou en ligne de commande. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-blue-marble` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-blue-marble`.
 
 ### Dans l'app Claude pour ordinateur (onglet Code)
 
@@ -47,7 +46,7 @@ Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur
 
 1. Cliquer sur **+** à côté de la zone de saisie, puis **Plugins**.
 2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-desktop-blue-marble`.
-3. Choisir **Add plugin**, puis **blue-marble**, et accepter la portée utilisateur.
+3. Choisir **Add plugin**, puis **desktop-blue-marble**, et accepter la portée utilisateur.
 4. Quitter complètement l'app (icône de la zone de notification comprise) et la rouvrir : chaque fil garde la version du plugin de son démarrage.
 
 ### Dans un terminal (PowerShell, ou un shell sous macOS ou Linux)
@@ -61,7 +60,7 @@ claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
 2. Installer le plugin (portée utilisateur) :
 
 ```
-claude plugin install blue-marble@blue-marble
+claude plugin install desktop-blue-marble@desktop-blue-marble
 ```
 
 3. Vérifier :
@@ -70,24 +69,24 @@ claude plugin install blue-marble@blue-marble
 claude plugin list
 ```
 
-Attendu : `blue-marble@blue-marble`, `Scope: user`, `Status: enabled`.
+Attendu : `desktop-blue-marble@desktop-blue-marble`, `Scope: user`, `Status: enabled`.
 
 4. Quitter complètement l'app Claude et la rouvrir, ou ouvrir une nouvelle session de terminal.
 
 Installé en portée utilisateur depuis un terminal, le mod se charge aussi dans les fils de l'app.
 
-**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
+**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
 
 Un seul mod de fond à la fois : désactiver tout autre thème de fond (matrix-rain par exemple).
 
 ### Mise à jour
 
 ```
-claude plugin marketplace update blue-marble
+claude plugin marketplace update desktop-blue-marble
 ```
 
 ```
-claude plugin update blue-marble@blue-marble
+claude plugin update desktop-blue-marble@desktop-blue-marble
 ```
 
 Puis redémarrer l'app. Le bouton **Update** de la page du plugin dans l'app compare avec la copie locale de la marketplace, pas avec GitHub : il reste grisé tant que la première commande n'a pas tourné.
@@ -100,7 +99,7 @@ Pour une marketplace tierce, elles sont désactivées par défaut. Pour les acti
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "blue-marble": {
+    "desktop-blue-marble": {
       "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-blue-marble" },
       "autoUpdate": true
     }
@@ -113,15 +112,15 @@ Pour une marketplace tierce, elles sont désactivées par défaut. Pour les acti
 ### Désinstallation
 
 ```
-claude plugin uninstall blue-marble@blue-marble
+claude plugin uninstall desktop-blue-marble@desktop-blue-marble
 ```
 
 ## Réglages
 
 Deux voies :
 
-1. **La boîte de dialogue.** App : **+** à côté de la zone de saisie, **Plugins**, puis **blue-marble** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **blue-marble**, **Configure**. Depuis un shell : `claude plugin configure blue-marble@blue-marble`. Ces réglages sont gardés par Claude Code et valent pour tout nouveau fil.
-2. **La commande, en direct.** Dans n'importe quel fil, `/blue-marble` liste les réglages et leur valeur ; `/blue-marble <réglage> <valeur>` en change un aussitôt, par exemple `/blue-marble sequence night`, `/blue-marble palette aurora`, `/blue-marble veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/blue-marble reset`. Deux aperçus ne valent que pour le fil : `/blue-marble cold on` (la Terre gelée) et `/blue-marble fill 1.05` (l'anneau au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, comme un mod chargé pour une session.
+1. **La boîte de dialogue.** App : **+** à côté de la zone de saisie, **Plugins**, puis **desktop-blue-marble** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. Depuis un shell : `claude plugin configure desktop-blue-marble@desktop-blue-marble`. Ces réglages sont gardés par Claude Code et valent pour tout nouveau fil.
+2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-blue-marble` liste les réglages et leur valeur ; `/desktop-blue-marble <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-blue-marble reset`. Deux aperçus ne valent que pour le fil : `/desktop-blue-marble cold on` (la Terre gelée) et `/desktop-blue-marble fill 1.05` (l'anneau au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, comme un mod chargé pour une session.
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
 | :-- | :-- | :-- |
@@ -155,14 +154,14 @@ Le fond de l'app n'accepte aucune image matricielle : seulement du SVG vectoriel
 
 | Hook | Effet |
 | --- | --- |
-| `session.start` | Pose le thème (couleurs, styles des messages, verre sur le fond), enregistre `/blue-marble`, lit les réglages gardés et l'heure de la dernière requête du fil |
+| `session.start` | Pose le thème (couleurs, styles des messages, verre sur le fond), enregistre `/desktop-blue-marble`, lit les réglages gardés et l'heure de la dernière requête du fil |
 | `session.measure` | Lit la taille du contexte, pour la jauge |
 | `turn.step` | Note l'heure de chaque requête du fil principal (glace du cache froid) dans le stockage du mod |
 | `classic.SessionStart` | Sur un fil repris, lit le temps écoulé depuis sa dernière réponse |
-| `command.run` | Répond à `/blue-marble` |
+| `command.run` | Répond à `/desktop-blue-marble` |
 | `ui.render` sur `Backdrop` | Dessine le globe par-dessus la carte vectorielle |
 
-Aucun accès réseau, aucun processus, aucun fichier lu ni écrit sauf un : pour un fil dont le mod ne connaît pas l'heure de requête, il lit la date de dernière modification (jamais le contenu) du transcript de ce fil, pour reconnaître un cache froid. Seuls sont gardés les réglages changés par `/blue-marble` et l'heure de la dernière requête de chaque fil, dans le stockage du mod ; ces heures sont oubliées au bout de trois jours.
+Aucun accès réseau, aucun processus, aucun fichier lu ni écrit sauf un : pour un fil dont le mod ne connaît pas l'heure de requête, il lit la date de dernière modification (jamais le contenu) du transcript de ce fil, pour reconnaître un cache froid. Seuls sont gardés les réglages changés par `/desktop-blue-marble` et l'heure de la dernière requête de chaque fil, dans le stockage du mod ; ces heures sont oubliées au bout de trois jours.
 
 - `hooks/earth-shader.ts` : le shader (TypeScript sur `claude-code/shader`), contrôlé par `claude plugin validate`.
 - `hooks/register.tsx` : le thème, les réglages, la commande et le fond.

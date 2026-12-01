@@ -162,7 +162,7 @@ const anchors = (p: Palette, light: boolean) => ({
 
 function themeOf(n: Palette, l: Palette, veil: number, mode: Mode): { base: ThemeSetArgs; look: ThemeSetArgs; problems: string[] } {
   const { theme, problems } = makeColors({
-    label: `Blue Marble · ${n.label} / ${l.label}`,
+    label: `Desktop Blue Marble · ${n.label} / ${l.label}`,
     ...(mode === 'auto' ? {} : { only: mode }),
     dark: { roles: roles(n), gray: { anchors: anchors(n, false) } },
     light: { roles: roles(l), gray: { anchors: anchors(l, true) } },
@@ -233,7 +233,7 @@ export const register: Register = (on, options) => {
   const pick = (table: Record<string, number>, key: unknown, fallback: number) =>
     typeof key === 'string' ? (table[key] ?? fallback) : fallback
 
-  // The settings, overridden by /blue-marble (kept in the store across sessions): a
+  // The settings, overridden by /desktop-blue-marble (kept in the store across sessions): a
   // mod loaded for a session has no settings page, and the command lets anyone try
   // every look without reinstalling.
   const CHOICES: Record<string, readonly string[]> = {
@@ -367,7 +367,7 @@ export const register: Register = (on, options) => {
         tune = saved as Record<string, string>
         rebuild()
       }
-      await $.command.register({ name: 'blue-marble', description: 'Change the Earth and palettes now: /blue-marble <setting> <value>, /blue-marble reset, /blue-marble with nothing lists them.' })
+      await $.command.register({ name: 'desktop-blue-marble', description: 'Change the Earth and palettes now: /desktop-blue-marble <setting> <value>, /desktop-blue-marble reset, /desktop-blue-marble with nothing lists them.' })
     } catch (error) {
       $.ui.log(String(error))
     }
@@ -434,9 +434,9 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
-  // /blue-marble: lists the settings, sets one (kept), resets them; `cold` and `fill`
+  // /desktop-blue-marble: lists the settings, sets one (kept), resets them; `cold` and `fill`
   // preview the frozen Earth and the context gauge (this session only).
-  on('command.run', { command: 'blue-marble' }, async ($, e) => {
+  on('command.run', { command: 'desktop-blue-marble' }, async ($, e) => {
     const [key = '', value = ''] = e.args.trim().toLowerCase().split(/\s+/)
     const show = () =>
       Object.entries(CHOICES)
@@ -445,7 +445,7 @@ export const register: Register = (on, options) => {
         .join('\n')
     let text: string
     if (key === '') {
-      text = `Blue Marble settings (/blue-marble <setting> <value>, /blue-marble reset):\n${show()}`
+      text = `Desktop Blue Marble settings (/desktop-blue-marble <setting> <value>, /desktop-blue-marble reset):\n${show()}`
     } else if (key === 'reset') {
       tune = {}
       coldForce = undefined
