@@ -2,5 +2,5 @@
   "name": "blue-marble",
   "description": "Marketplace for the blue-marble plugin: the Earth seen from orbit behind the Claude desktop app, with storms under the pointer. An indirect homage to Gaia on PlayStation 3 (2007).",
   "owner": { "name": "MoebiuS451" },
-  "plugins": [{ "name": "blue-marble", "source": "./", "author": { "name": "Olivier BERTHIER Msc" }, "homepage": "https://github.com/MoebiuS451/blue-marble", "category": "appearance" }]
+  "plugins": [{ "name": "blue-marble", "source": "./", "author": { "name": "Olivier BERTHIER Msc" }, "homepage": "https://github.com/MoebiuS451/claude-desktop-blue-marble", "category": "appearance" }]
 }

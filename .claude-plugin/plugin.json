@@ -1,8 +1,10 @@
 {
   "name": "blue-marble",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "The Earth seen from orbit behind the Claude desktop app: a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a dark glass theme. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-11-30.",
   "author": { "name": "Olivier BERTHIER Msc" },
+  "homepage": "https://github.com/MoebiuS451/claude-desktop-blue-marble",
+  "repository": "https://github.com/MoebiuS451/claude-desktop-blue-marble",
   "license": "MIT",
   "userConfig": {
     "palette": {

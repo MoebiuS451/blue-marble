@@ -26,11 +26,11 @@ Hommage indirect à Gaia, le visualiseur musical Terre réalisé par Q-Games pou
 Dans un terminal, avec Claude Code 2.1.275 ou ultérieur :
 
 ```sh
-claude plugin marketplace add MoebiuS451/blue-marble
+claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
 claude plugin install blue-marble@blue-marble
 ```
 
-Ou, à l'invite de Claude Code : `/plugin install blue-marble --marketplace MoebiuS451/blue-marble`.
+Ou, à l'invite de Claude Code : `/plugin install blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`.
 
 Ouvrez ensuite une nouvelle session dans l'app Claude pour ordinateur. Un autre mod de thème qui dessine le fond
 (comme matrix-rain) entre en concurrence avec celui-ci : désactivez-le d'abord.

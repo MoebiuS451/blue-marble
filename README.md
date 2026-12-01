@@ -21,11 +21,11 @@ An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the
 In a terminal, with Claude Code 2.1.275 or later:
 
 ```sh
-claude plugin marketplace add MoebiuS451/blue-marble
+claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
 claude plugin install blue-marble@blue-marble
 ```
 
-Or, at the Claude Code prompt: `/plugin install blue-marble --marketplace MoebiuS451/blue-marble`.
+Or, at the Claude Code prompt: `/plugin install blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`.
 
 Then start a new session in the Claude desktop app. Another theme mod that draws the backdrop (such as
 matrix-rain) competes with this one: disable it first.
