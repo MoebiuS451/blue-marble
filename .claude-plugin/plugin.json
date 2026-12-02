@@ -1,7 +1,7 @@
 {
   "name": "desktop-blue-marble",
-  "version": "0.1.23",
-  "description": "Desktop Blue Marble: the Earth seen from orbit behind the Claude desktop app, a GPU globe with atmosphere, sun glint, clouds, a night glow and six slow camera sequences, under a glass theme that follows the app's light or dark mode (in light, the scene's photographic negative). Settings by dialog or by the /desktop-blue-marble command. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-12-01.",
+  "version": "0.1.24",
+  "description": "Desktop Blue Marble: the Earth seen from orbit behind the Claude desktop app, a GPU globe with atmosphere, sun glint, clouds, a night glow, six slow camera sequences and storms while Claude works, under a glass theme that follows the app's light or dark mode (in light, the scene's photographic negative). Settings by dialog or by the /desktop-blue-marble command. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-12-02.",
   "author": {
     "name": "Olivier BERTHIER Msc"
   },
@@ -162,6 +162,12 @@
       "type": "boolean",
       "title": "Stars",
       "description": "Faint stars in the black. The original visualizer showed none.",
+      "default": true
+    },
+    "thinking": {
+      "type": "boolean",
+      "title": "Claude at work",
+      "description": "While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, a ring runs out through the clouds from the middle of the storms.",
       "default": true
     }
   }

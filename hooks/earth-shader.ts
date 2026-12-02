@@ -5,8 +5,11 @@
 // Six camera sequences play in a loop, each fading in and out of black.
 // The pointer brings storms: lightning under it, a cyclone where it clicks.
 // It follows the app's mode: in light it shows its photographic negative.
+// While Claude works, storms build up on the globe, more and more often the
+// longer it works; each tool call strikes the newest one; the answer sends a
+// ring out through the clouds.
 import {
-  abs, atan, buffer, clamp, cos, dot, exp, floor, fract, fwidth, int, length, max, min, mix, mod,
+  abs, atan, buffer, clamp, cos, dot, dt, exp, first, floor, fract, fwidth, int, length, max, min, mix, mod,
   composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, step, table,
   time, unsigned, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
@@ -16,8 +19,9 @@ const v = values({
   play: [0, 20],      // sequence + 7 x pace: sequence 0 cycles, 1-6 holds one; pace 0 slow, 1 normal, 2 fast
   fill: [0, 1.2],     // context against the thread's relaunch threshold (1 = threshold)
   clouds: [0, 1.5],   // cloud cover
-  glow: [0, 1.5],     // atmosphere, sun glare, lens flare
-  nightglow: [0, 1.5], // faint glow of the clouds on the night side
+  shine: [0, 11],     // glow + 3 x night glow, by level: glow (atmosphere, sun glare, lens flare)
+                      // soft, normal, strong; night glow (clouds on the night side) off, soft, normal, bright
+  mind: [0, 2],       // Claude at work: 0 idle, 1 thinking or calling tools, 0.55 writing, 2 for 300 ms at a tool call (the app glides between them)
   extras: [0, 127],   // +1 stars, +2 aurora, +4 pointer storms, +8 cold cache (ice), +16 context gauge,
                       // +32 light forced, +64 dark forced (else the app's mode, read off the scene)
   exposure: [0.3, 1.2],
@@ -183,6 +187,13 @@ function surface(ro: V3, rd: V3, spin: number) {
 }
 
 const pointerOn = () => mod(floor(v.extras / 4), 2)
+// The two glows, set by level and packed in `shine` (a shader takes 8 values at most)
+const shineAt = () => floor(v.shine + 0.5)
+const glowOf = () => 0.6 + 0.4 * mod(shineAt(), 3)
+const nightglowOf = () => {
+  const n = floor(shineAt() / 3)
+  return n < 0.5 ? 0 : n < 1.5 ? 0.6 : n < 2.5 ? 1 : 1.5
+}
 
 // Fixed fine detail (relief, texture) baked once: it breaks the flat map areas up
 // close and roughens the cloud edges.
@@ -255,6 +266,73 @@ const storm: Buffer = buffer({ size: [4, 1], float: 32, filter: 'nearest' }, p =
     }
   }
   return next
+})
+
+// Claude at work. Texels 0-5: the storms the turn raises (point on the globe in the
+// Earth's frame, birth time; 0 none). Texel 6: seconds of work, countdown to the
+// next storm, seconds since the answer, 1 while busy. Texel 7: the slot written
+// last, 1 the frame a storm is due, 1 while a tool call is on. Every texel reads
+// the frame before, so a texel-7 event is taken up one frame later.
+const work: Buffer = buffer({ size: [8, 1], float: 32, filter: 'nearest' }, p => {
+  const i = floor(p.cell.x)
+  const me = vec4(work.at(vec2(i, 0)))
+  const st = vec4(work.at(vec2(6, 0)))
+  const ev = vec4(work.at(vec2(7, 0)))
+  const h = dt > 0 ? min(dt, 0.1) : 0.033
+  // busy past 0.3, idle again under 0.2 (the glide from writing to idle crosses once)
+  const busy = st.w > 0.5 ? (v.mind > 0.2 ? 1 : 0) : v.mind > 0.3 ? 1 : 0
+  const starting = busy > 0.5 && st.w < 0.5 ? 1 : 0
+  const ending = busy < 0.5 && st.w > 0.5 ? 1 : 0
+  const since = starting > 0.5 ? 0 : st.x + h * busy
+  // a storm every 4.5 s at first, every 1.2 s by 30 s of work; slower while writing
+  const gap = mix(4.5, 1.2, min(since / 30, 1)) * (v.mind > 0.8 ? 1 : 1.8)
+  let count = starting > 0.5 ? 0.3 : st.y - h * busy
+  // a tool call raises a storm at once when the newest one is gone or old, so the
+  // stroke has somewhere to fall
+  const knockOn = v.mind > 1.3 ? 1 : 0
+  const last = vec4(work.at(vec2(ev.x, 0)))
+  const stale = last.w <= 0 || time - last.w > 5.5 ? 1 : 0
+  const due = (busy > 0.5 && count <= 0) || (knockOn > 0.5 && ev.z < 0.5 && stale > 0.5) ? 1 : 0
+  if (due > 0.5) {
+    count = gap
+  }
+  const ans = ending > 0.5 ? 0 : min(st.z + h, 99)
+  const state = vec4(since, count, ans, busy)
+  const events = vec4(due > 0.5 ? mod(ev.x + 1, 6) : ev.x, due, knockOn, 0)
+  // a storm slot: a new storm near the last one (a cluster), else anywhere the
+  // camera sees the globe
+  let next = me
+  if (ev.y > 0.5 && abs(i - ev.x) < 0.5) {
+    const s = vec3(seq())
+    const c = camera(s.x, s.y, s.z)
+    const cs = cos(c.spin)
+    const sn = sin(c.spin)
+    const prev = vec4(work.at(vec2(mod(ev.x + 5, 6), 0)))
+    const grouped = prev.w > 0 && time - prev.w < 8 ? 1 : 0
+    let found = 0
+    let pt = vec3(0, 0, 1)
+    for (const k of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const r1 = h3(i + k * 7, floor(time * 13), 3)
+      const r2 = h3(i + k * 5, floor(time * 7), 9)
+      const r3 = h3(i + k * 3, floor(time * 11), 17)
+      const tg = vec3(normalize(vec3(cross(vec3(prev.xyz), vec3(r1 - 0.5, r2 - 0.5, r3 - 0.5)))))
+      const a = 0.07 + 0.14 * r3
+      const nearby = vec3(normalize(vec3(vec3(prev.xyz) * cos(a) + tg * sin(a))))
+      const hitA = surface(c.ro, rayOf(vec2(r1 * size.x, r2 * size.y), c.fwd, c.rc, c.uc, c.th, c.shift), c.spin)
+      const cluster = k < 4 && grouped > 0.5 ? 1 : 0
+      const cand = vec3(cluster > 0.5 ? nearby : vec3(hitA.ne))
+      // seen by the camera: the point, back in the world frame, faces it
+      const nw = vec3(cand.x * cs + cand.z * sn, cand.y, -cand.x * sn + cand.z * cs)
+      const ok = dot(nw, c.ro) > 1.1 && (cluster > 0.5 ? 1 : hitA.hit) > 0.5 ? 1 : 0
+      if (found < 0.5 && ok > 0.5) {
+        pt = cand
+        found = 1
+      }
+    }
+    next = found > 0.5 ? vec4(pt, time) : vec4(0)
+  }
+  const out = vec4(i > 6.5 ? events : i > 5.5 ? state : next)
+  return first ? (i > 5.5 && i < 6.5 ? vec4(0, 0, 99, 0) : vec4(0)) : out
 })
 
 const earth = picture(px => {
@@ -359,7 +437,81 @@ const earth = picture(px => {
       flash = flash + (ptr.down > 0.5 ? exp(-ptr.age * 4) : 0) * near * 0.8
     }
 
-    const cover = clamp((max(deck * (0.7 + 0.6 * fine.y), veil * 0.4) + arms * deck * 0.9 + thunder * 0.7) * eye * v.clouds, 0, 1)
+    // Claude at work: the storms of the turn, each a cluster of towering cumulus lit
+    // from inside, building up over 1.5 s and gone after 6 to 8 s, or within 1.5 s
+    // of the answer; a tool call strikes the newest one; the answer sends a ring out
+    // from the middle of the storms, clearing the clouds behind it. The storm loop
+    // runs only while a storm lives (the same answer for every pixel).
+    const wst = vec4(work.at(vec2(6, 0)))
+    const ansAge = wst.z
+    const knock = clamp(v.mind - 1, 0, 1)
+    let alive = 0
+    for (const j of [0, 1, 2, 3, 4, 5]) {
+      const cw = vec4(work.at(vec2(j, 0)))
+      alive = max(alive, cw.w > 0 && time - cw.w < 8.5 ? 1 : 0)
+    }
+    let tow = 0
+    let tsh = 0
+    let wv = 0
+    let wc = 0
+    if (alive > 0.5) {
+      const tops = noise(vec3(ne * 28 + time * 0.05)) * 0.65 + noise(vec3(ne * 64 - time * 0.07)) * 0.35
+      const ragged = smoothstep(0.3, 0.75, noise(vec3(ne * 260 + floor(time * 2) * 3.1)))
+      const cs = cos(c.spin)
+      const sn = sin(c.spin)
+      const newest = floor(vec4(work.at(vec2(7, 0))).x + 0.5)
+      for (const j of [0, 1, 2, 3, 4, 5]) {
+        const cw = vec4(work.at(vec2(j, 0)))
+        const age = time - cw.w
+        const cut = age > ansAge + 0.01 ? 1 - smoothstep(0, 1.5, ansAge) : 1
+        const life = (cw.w > 0 ? 1 : 0) * smoothstep(0, 1.5, age) * (1 - smoothstep(6, 8, age)) * cut
+        const cp = vec3(cw.xyz)
+        const sdc = length(vec3(ne - cp))
+        const near = exp(-(sdc * sdc) / 0.008) * life
+        const tw = near * smoothstep(0.25, 0.6, tops + near * 0.35)
+        tow = max(tow, tw)
+        // the towers' shade, on the side away from the Sun
+        const pw = vec3(cp.x * cs + cp.z * sn, cp.y, -cp.x * sn + cp.z * cs)
+        const dv = vec3(n - pw)
+        const dl = length(dv)
+        tsh = max(tsh, tw * clamp(-dot(vec3(dv / max(dl, 0.0001)), L), 0, 1) * smoothstep(0.01, 0.06, dl))
+        // lightning: three strokes at a time in each storm, faster the longer Claude works
+        const t1 = vec3(normalize(vec3(cross(cp, vec3(0.0, 1.0, 0.001)))))
+        const t2 = vec3(cross(cp, t1))
+        for (const k of [0, 1, 2]) {
+          const clk = time * (1.3 + 0.9 * min(wst.x / 30, 1)) + k * 0.37 + j * 0.53
+          const tk = floor(clk)
+          const f = clk - tk
+          const fire = h3(tk, k, j + 37) > 0.35 ? 1 : 0
+          const spot = vec3(normalize(vec3(cp + (t1 * (h3(tk, k, j + 11) - 0.5) + t2 * (h3(tk, k, j + 23) - 0.5)) * 0.1)))
+          const dk = length(vec3(ne - spot))
+          const flick = (f < 0.06 ? 1 : 0) + (f > 0.1 && f < 0.14 ? 0.55 : 0) + (f > 0.2 && f < 0.22 ? 0.3 : 0)
+          flash = flash + (exp(-(dk * dk) / 0.00008) * (0.4 + 1.6 * ragged) + exp(-(dk * dk) / 0.0008) * 0.18) * flick * fire * life
+        }
+        // a tool call: one bright stroke through the newest storm, the others answer faintly
+        const isNew = abs(j - newest) < 0.5 ? 1 : 0
+        flash = flash + (exp(-(sdc * sdc) / 0.0006) * 2.4 + exp(-(sdc * sdc) / 0.006) * 0.6) * knock * isNew * (cw.w > 0 ? 1 : 0)
+        flash = flash + near * knock * 0.5 * (1 - isNew)
+      }
+    }
+    // The answer: a ring runs out from the middle of the storms of the turn
+    if (ansAge < 4) {
+      let mid = vec3(0)
+      for (const j of [0, 1, 2, 3, 4, 5]) {
+        const cw = vec4(work.at(vec2(j, 0)))
+        const born = time - cw.w - ansAge
+        mid = vec3(mid + vec3(cw.xyz) * (cw.w > 0 && born > 0 && born < 8 ? 1 : 0))
+      }
+      const has = length(mid) > 0.01 ? 1 : 0
+      const sa = length(vec3(ne - vec3(normalize(vec3(mid + vec3(0, 0, 0.0001))))))
+      const r = 0.08 + ansAge * 0.6
+      const env = (1 - smoothstep(1.8, 3.6, ansAge)) * smoothstep(0, 0.3, ansAge) * has
+      wc = exp(-((sa - r) * (sa - r)) / 0.004) * env
+      wv = exp(-((sa - r + 0.13) * (sa - r + 0.13)) / 0.006) * env
+    }
+
+    const cover0 = clamp((max(deck * (0.7 + 0.6 * fine.y), veil * 0.4) + arms * deck * 0.9 + thunder * 0.7) * eye * v.clouds, 0, 1)
+    const cover = clamp(max(cover0, tow * 0.95 * v.clouds) * (1 - 0.7 * wv) + 0.55 * wc, 0, 1)
 
     // Sea: sun glint and a sky reflection at grazing angles
     const H = vec3(normalize(vec3(L - rd)))
@@ -374,6 +526,8 @@ const earth = picture(px => {
     // Storm towers cast a little shade on themselves
     const cloud = vec3(cloudLit * (1 - thunder * 0.12))
     col = vec3(mix(ground, cloud, cover) + sunCol * glint)
+    // Claude's storms: sunlit tops, shade on the far side; the answer's ring a little brighter
+    col = vec3(col * (1 - 0.45 * tsh * day) + cloud * (tow * 0.3 * day + wc * 0.08))
 
     // Lightning, blue-white inside the clouds
     col = vec3(col + vec3(0.8, 0.86, 1.0) * flash * (0.25 + cover) * 1.4)
@@ -381,7 +535,7 @@ const earth = picture(px => {
     // Night side: the cloud veil keeps a faint cold phosphorescence, brighter on
     // thick decks, breathing slowly (no city lights)
     const breathe = 0.85 + 0.15 * sin(time * 0.4 + fine.y * 6)
-    const glowN = cover * (0.55 + 0.45 * deck) * night * breathe * v.nightglow * (0.7 + 0.5 * fx.w)
+    const glowN = cover * (0.55 + 0.45 * deck) * night * breathe * nightglowOf() * (0.7 + 0.5 * fx.w)
     col = vec3(col + vec3(0.32, 0.55, 0.72) * glowN * 0.05)
 
     // Aurora: broken curtains round the north pole on the dark side
@@ -393,7 +547,7 @@ const earth = picture(px => {
     // Atmosphere seen through: a thin blue rim, warm at the terminator
     const haze = pow(1 - view, 4)
     const atmo = vec3(mix(vec3(1.0, 0.45, 0.2), vec3(0.28, 0.52, 1.0), smoothstep(-0.05, 0.3, ndl)))
-    col = vec3(col * (1 - haze * 0.35) + atmo * haze * clamp(ndl + 0.15, 0, 1) * 0.65 * v.glow)
+    col = vec3(col * (1 - haze * 0.35) + atmo * haze * clamp(ndl + 0.15, 0, 1) * 0.65 * glowOf())
   } else {
     // Off the globe: the thin shell of air lit at the limb
     const tc = max(-b, 0)
@@ -404,7 +558,7 @@ const earth = picture(px => {
     const lit = smoothstep(-0.25, 0.25, nl)
     const tint = vec3(mix(vec3(1.0, 0.42, 0.16), vec3(0.32, 0.58, 1.0), smoothstep(-0.05, 0.35, nl)))
     const fwdS = pow(max(dot(rd, L), 0), 6) * 2.6 * smoothstep(-0.45, 0.1, nl)
-    col = vec3(tint * dens * (lit * 0.8 + fwdS) * v.glow)
+    col = vec3(tint * dens * (lit * 0.8 + fwdS) * glowOf())
 
     // The Moon, on the night sequence only
     // Kept near the middle of the frame: at the edge of a wide view it would stretch
@@ -436,14 +590,14 @@ const earth = picture(px => {
   const vis = lb > 0 ? 1 : smoothstep(-0.006, 0.012, miss)
   const sdc = max(sd2, 0)
   const sunDisc = smoothstep(0.99985, 0.99993, sd2) * (1 - hit) * 4
-  const glare = (pow(sdc, 2400) * 3 + pow(sdc, 140) * 0.3 + pow(sdc, 30) * 0.02) * vis * v.glow
+  const glare = (pow(sdc, 2400) * 3 + pow(sdc, 140) * 0.3 + pow(sdc, 30) * 0.02) * vis * glowOf()
   col = vec3(col + vec3(1.0, 0.96, 0.9) * (sunDisc + glare))
 
   // Faint rays and lens ghosts from the Sun's place on screen
   const lz = dot(L, c.fwd)
   const sx = dot(L, c.rc) / max(lz * th, 0.05)
   const syy = dot(L, c.uc) / max(lz * th, 0.05)
-  const on = (lz > 0.1 ? 1 : 0) * vis * fx.x * v.glow
+  const on = (lz > 0.1 ? 1 : 0) * vis * fx.x * glowOf()
   const dq = vec2(q.x - sx, q.y - syy)
   const dl = length(dq)
   const ang = atan(dq.y, dq.x)
@@ -526,4 +680,4 @@ const earth = picture(px => {
   return vec4(vec3(mix(vec3(light), out, fade)), 1)
 })
 
-export default shader({ fps: 30, passes: [detailMap, cloudMap, storm, earth] })
+export default shader({ fps: 30, passes: [detailMap, cloudMap, storm, work, earth] })

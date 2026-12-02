@@ -1,0 +1,26 @@
+<style>
+#panel{position:fixed;right:12px;top:12px;width:280px;padding:12px 14px;background:rgba(6,14,26,.84);border:1px solid rgba(140,180,220,.25);border-radius:8px;font:12px/1.45 system-ui,sans-serif;color:#d6e4f2}
+#panel h1{font:600 13px system-ui,sans-serif;margin:0 0 8px;color:#8fd0ff}
+#panel label{display:block;margin:6px 0 2px;color:#9fb3c8}
+#panel select{width:100%;background:#0c1a2b;color:#d6e4f2;border:1px solid #2c4560;border-radius:4px;padding:3px}
+#panel .row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+#panel button{flex:1 1 40%;background:#12243a;color:#d6e4f2;border:1px solid #34547a;border-radius:4px;padding:4px 2px;cursor:pointer;font-size:11px}
+#panel button:hover{background:#1b3452}
+#demo{flex-basis:100%!important;color:#8fd0ff!important}
+#st{margin-top:8px;padding:5px 6px;background:#030a14;border-radius:4px;font:11px ui-monospace,monospace;color:#9fd3a8}
+#panel a{color:#9fb3c8}
+</style>
+<div id="panel">
+<h1>Desktop Blue Marble: Claude at work</h1>
+<div style="color:#9fb3c8">Storms build up while Claude works; a tool call strikes the newest; the answer sends a ring through the clouds.</div>
+<label>View</label>
+<select id="seq"><option value="1">glint</option><option value="2" selected>disc</option><option value="3">quarter</option><option value="4">limb</option><option value="5">night</option><option value="6">sunrise</option></select>
+<label><input type="checkbox" id="light"> light (the negative)</label>
+<div class="row">
+<button id="demo">Demo, 36 s: running</button>
+<button id="bThink">Thinking</button><button id="bTool">Tool call</button>
+<button id="bWrite">Writing</button><button id="bAnswer">Answer</button>
+</div>
+<div id="st"></div>
+<div style="margin-top:6px;opacity:.7"><a href="https://github.com/MoebiuS451/claude-desktop-blue-marble">claude-desktop-blue-marble</a> · MIT</div>
+</div>

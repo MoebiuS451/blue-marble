@@ -23,6 +23,7 @@ English | [Français](README.fr.md)
 - **The context gauge, an orbit ring.** A thin ring round the Earth fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window): green, amber from 60%, red past it, with a second lap and a slow pulse. Hidden on the limb sequence.
 - **Cold cache.** After an hour without a request (the prompt cache's lifetime) the whole planet turns to ice: one cold blue scale instead of its colours, or blue ink on pale paper in light. It thaws at the next request.
 - **The pointer.** A thunderstorm follows it over the globe, lightning flickering inside the clouds. A click winds up a cyclone round a clear eye, which unwinds over half a minute; up to four live at once.
+- **Claude at work.** While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, a ring runs out through the clouds from the middle of the storms.
 
 An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the PlayStation 3 (firmware 2.10, 2007), which used NASA's Blue Marble imagery. This is an independent work: no image or code from it.
 
@@ -120,7 +121,7 @@ claude plugin uninstall desktop-blue-marble@desktop-blue-marble
 Two ways to change them:
 
 1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **desktop-blue-marble** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. From a shell: `claude plugin configure desktop-blue-marble@desktop-blue-marble`. These are kept by Claude Code and apply to every new thread.
-2. **The command, live.** In any thread, `/desktop-blue-marble` lists the settings and their current values; `/desktop-blue-marble <setting> <value>` changes one at once, for example `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/desktop-blue-marble reset`. Two previews last for the thread only: `/desktop-blue-marble cold on` (the frozen Earth) and `/desktop-blue-marble fill 1.05` (the ring past the threshold). The command also works where the app shows no settings page, such as a mod loaded for one session.
+2. **The command, live.** In any thread, `/desktop-blue-marble` lists the settings and their current values; `/desktop-blue-marble <setting> <value>` changes one at once, for example `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/desktop-blue-marble reset`. Three previews last for the thread only: `/desktop-blue-marble cold on` (the frozen Earth) `/desktop-blue-marble fill 1.05` (the ring past the threshold) and `/desktop-blue-marble think demo` (Claude at work: 36 s of thinking, tool calls, writing and the answer; also `think on`, `tool`, `answer`, `off`, `auto`). The command also works where the app shows no settings page, such as a mod loaded for one session.
 
 | Setting (command name) | Values (default in bold) | What it does |
 | :-- | :-- | :-- |
@@ -139,6 +140,7 @@ Two ways to change them:
 | Context gauge (`gauge`) | **on**, off | The orbit ring. |
 | Pointer storms (`pointer`) | **on**, off | Storms under the pointer, cyclones on click. |
 | Stars (`stars`) | **on**, off | Faint stars (the original showed none). |
+| Claude at work (`thinking`) | **on**, off | Storms while Claude works, a bolt at each tool call, a ring through the clouds at the answer. |
 
 ### Light and dark
 
@@ -156,7 +158,8 @@ The app's backdrop takes no bitmap: only pure-vector SVG (at most 131 072 charac
 | --- | --- |
 | `session.start` | Sets the theme (colors, message styles, the glass over the backdrop), registers `/desktop-blue-marble`, reads the settings it keeps and the last request time kept for the thread |
 | `session.measure` | Reads the context size, for the gauge |
-| `turn.step` | Notes the time of each main-thread request (cold-cache ice) in the mod's own store |
+| `turn.start`, `turn.complete` | Claude at work: the main thread's turn starts or ends (sub-agents left out) |
+| `turn.step` | Notes the time of each main-thread request (cold-cache ice) in the mod's own store; reads whether Claude is thinking, writing or calling a tool (only the kind of each piece, never its content) |
 | `classic.SessionStart` | On a resumed thread, reads how long since its last reply |
 | `command.run` | Answers `/desktop-blue-marble` |
 | `ui.render` on `Backdrop` | Draws the globe shader over the vector world map |

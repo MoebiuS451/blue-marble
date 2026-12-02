@@ -222,8 +222,10 @@ function relaunchAt(model: string, window: number): number {
   return Math.max(Math.min(at, window), 1)
 }
 const CLOUDS: Record<string, number> = { none: 0, light: 0.6, normal: 1, heavy: 1.35 }
-const GLOW: Record<string, number> = { soft: 0.6, normal: 1, strong: 1.4 }
-const NIGHTGLOW: Record<string, number> = { off: 0, soft: 0.6, normal: 1, bright: 1.5 }
+// The two glows by level, packed in one shader value (shine = glow + 3 x night glow):
+// glow 0.6, 1, 1.4; night glow 0, 0.6, 1, 1.5 (earth-shader.ts)
+const GLOW: Record<string, number> = { soft: 0, normal: 1, strong: 2 }
+const NIGHTGLOW: Record<string, number> = { off: 0, soft: 1, normal: 2, bright: 3 }
 const BRIGHTNESS: Record<string, number> = { dim: 0.45, normal: 0.62, bright: 0.85 }
 const VEIL: Record<string, number> = { transparent: 0.3, clear: 0.45, normal: 0.62, frosted: 0.78 }
 // The Earth's size against the framing as designed (large): about 1, 0.7, 0.5, 0.35, 0.25
@@ -252,6 +254,7 @@ export const register: Register = (on, options) => {
     gauge: ['on', 'off'],
     pointer: ['on', 'off'],
     stars: ['on', 'off'],
+    thinking: ['on', 'off'],
   }
   let tune: Record<string, string> = {}
   // Preview only, never stored: force the cold cache, or a context fill (0 to 1.2)
@@ -264,7 +267,7 @@ export const register: Register = (on, options) => {
   let problems: string[] = []
   let base: ThemeSetArgs = {}
   let look: ThemeSetArgs = {}
-  let tuning = { play: 7, clouds: 1.35, glow: 1, nightglow: 1, extras: 0, exposure: 0.62, scale: 0.5 }
+  let tuning = { play: 7, clouds: 1.35, shine: 7, extras: 0, exposure: 0.62, scale: 0.5 }
   const rebuild = () => {
     const nk = opt('palette')
     const pk = opt('paper')
@@ -280,8 +283,8 @@ export const register: Register = (on, options) => {
       // Sequence and pace share one value (a shader takes 8 at most)
       play: pick(SEQUENCE, opt('sequence'), 0) + 7 * pick(PACE, opt('pace'), 1),
       clouds: pick(CLOUDS, opt('clouds'), 1.35),
-      glow: pick(GLOW, opt('glow'), 1),
-      nightglow: pick(NIGHTGLOW, opt('nightglow'), 1),
+      // Glow and night glow share one value (a shader takes 8 at most)
+      shine: pick(GLOW, opt('glow'), 1) + 3 * pick(NIGHTGLOW, opt('nightglow'), 2),
       // Switches in one value (a shader takes 8 at most): +1 stars, +2 aurora, +4 pointer
       // storms, +16 context gauge, +32 light and +64 dark when the mode is forced;
       // +8 cold cache is added when drawing.
@@ -328,8 +331,46 @@ export const register: Register = (on, options) => {
     return moved
   }
 
+  // Claude at work: the phase of the main loop's turn (0 idle, 1 thinking or
+  // calling tools, 2 writing text) and a flag raised for 300 ms at each tool call,
+  // at most one every 350 ms (no flashing). Only a state is sent; the shader
+  // raises the storms, times the strokes and the answer's ring from it.
+  let phase = 0
+  let knocking = false
+  let toolAt = 0
+  let phaseForce: number | undefined
+  let demo = 0
+  const toPhase = (p: number): boolean => {
+    const moved = p !== phase
+    phase = p
+    return moved
+  }
+  const knockAt = (now: number): boolean => {
+    if (now - toolAt < 350) {
+      return false
+    }
+    toolAt = now
+    knocking = true
+    return true
+  }
+  const mind = () => (on_('thinking') || phaseForce !== undefined ? (knocking ? 2 : ([0, 1, 0.55][phaseForce ?? phase] ?? 0)) : 0)
+
+  on('turn.start', async ($, e, next) => {
+    if (e.agentId === undefined && on_('thinking') && toPhase(1)) {
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
+  on('turn.complete', async ($, e, next) => {
+    if (e.agentId === undefined && toPhase(0)) {
+      $.ui.invalidate('ui.render')
+    }
+    return next(e)
+  })
+
   on('turn.step', async function* ($, e, next) {
-    if (e.agentId === undefined) {
+    const main = e.agentId === undefined
+    if (main) {
       lastAt = await $.clock.now()
       if (flip(0)) {
         $.ui.invalidate('ui.render')
@@ -340,7 +381,37 @@ export const register: Register = (on, options) => {
         $.ui.log(String(error), { to: 'debug' })
       }
     }
-    return yield* next(e)
+    const stream = next(e)
+    for (;;) {
+      const s = await stream.next()
+      if (s.done) {
+        return s.value
+      }
+      if (main && on_('thinking')) {
+        const kind = s.value.kind
+        if (kind === 'thinking') {
+          if (toPhase(1)) {
+            $.ui.invalidate('ui.render')
+          }
+        } else if (kind === 'text') {
+          if (toPhase(2)) {
+            $.ui.invalidate('ui.render')
+          }
+        } else if (kind === 'tool') {
+          const knocked = knockAt(await $.clock.now())
+          if (toPhase(1) || knocked) {
+            $.ui.invalidate('ui.render')
+          }
+          if (knocked) {
+            $.clock.after(300, () => {
+              knocking = false
+              $.ui.invalidate('ui.render')
+            })
+          }
+        }
+      }
+      yield s.value
+    }
   })
 
   // A resumed or forked thread: the app says how long since its last reply.
@@ -441,7 +512,11 @@ export const register: Register = (on, options) => {
     const show = () =>
       Object.entries(CHOICES)
         .map(([k, vs]) => `${k}: ${opt(k) === true ? 'on' : opt(k) === false ? 'off' : String(opt(k) ?? '(default)')}  [${vs.join(', ')}]`)
-        .concat([`cold: ${coldForce === undefined ? 'auto' : coldForce ? 'on' : 'off'}  [auto, on, off]`, `fill: ${fillForce ?? 'auto'}  [auto, 0 to 1.2; 1 = the relaunch threshold]`])
+        .concat([
+          `cold: ${coldForce === undefined ? 'auto' : coldForce ? 'on' : 'off'}  [auto, on, off]`,
+          `fill: ${fillForce ?? 'auto'}  [auto, 0 to 1.2; 1 = the relaunch threshold]`,
+          `think: ${phaseForce === undefined ? 'auto' : ['off', 'on', 'answer'][phaseForce]}  [auto, demo, on, tool, answer, off]`,
+        ])
         .join('\n')
     let text: string
     if (key === '') {
@@ -450,6 +525,8 @@ export const register: Register = (on, options) => {
       tune = {}
       coldForce = undefined
       fillForce = undefined
+      phaseForce = undefined
+      demo++
       text = 'Back to the plugin settings.'
     } else if (key === 'cold') {
       coldForce = value === 'on' ? 1 : value === 'off' ? 0 : undefined
@@ -458,11 +535,57 @@ export const register: Register = (on, options) => {
       const n = Number(value)
       fillForce = value === 'auto' || value === '' || !Number.isFinite(n) ? undefined : Math.min(Math.max(n, 0), 1.2)
       text = fillForce === undefined ? 'Context gauge: live.' : `Context gauge at ${Math.round(fillForce * 100)}% of the relaunch threshold.`
+    } else if (key === 'think') {
+      // Preview of Claude at work, this session only: hold a phase, or one tool call.
+      // Only the shader's values change: the theme is not set again (that would
+      // restart the scene and empty its buffers).
+      if (value === 'demo') {
+        // 36 s: thinking from 0 s (storms more and more often), tool calls at 6,
+        // 10, 10.6 and 16 s, writing from 21 s, the answer at 27 s, live at 36 s.
+        // A new demo cancels the last one.
+        const run = ++demo
+        const at = (sec: number, fn: () => void) =>
+          $.clock.after(sec * 1000, () => {
+            if (run === demo) {
+              fn()
+              $.ui.invalidate('ui.render')
+            }
+          })
+        phaseForce = 1
+        for (const sec of [6, 10, 10.6, 16]) {
+          at(sec, () => {
+            toolAt = 0
+            knockAt(350)
+          })
+          at(sec + 0.3, () => (knocking = false))
+        }
+        at(21, () => (phaseForce = 2))
+        at(27, () => (phaseForce = 0))
+        at(36, () => (phaseForce = undefined))
+      } else if (value === 'tool') {
+        phaseForce = 1
+        if (knockAt(await $.clock.now())) {
+          $.clock.after(300, () => {
+            knocking = false
+            $.ui.invalidate('ui.render')
+          })
+        }
+      } else {
+        demo++
+        phaseForce = value === 'on' ? 1 : value === 'answer' ? 0 : value === 'off' ? 0 : undefined
+      }
+      text = value === 'demo'
+        ? 'Claude at work, 36 s demo: thinking from 0 s, tool calls at 6, 10, 10.6 and 16 s, writing from 21 s, the answer at 27 s, live again at 36 s.'
+        : value === 'answer'
+          ? 'Claude at work: the answer (after a thinking phase, a ring runs out through the clouds).'
+          : `Claude at work: ${phaseForce === undefined ? 'live' : ['off', 'thinking'][phaseForce]}${value === 'tool' ? ', a tool call' : ''}.`
+      $.ui.invalidate('ui.render')
+      return { text }
     } else if (CHOICES[key]?.includes(value)) {
       tune = { ...tune, [key]: value }
       text = `${key}: ${value}.`
     } else {
-      return { text: `Unknown: ${key} ${value}. ${key in CHOICES ? `Values: ${CHOICES[key]?.join(', ')}.` : `Settings: ${Object.keys(CHOICES).join(', ')}, cold, fill, reset.`}` }
+      return { text: `Unknown: ${key} ${value}. ${key in CHOICES ? `Values: ${CHOICES[key]?.join(', ')}.` : `Settings: ${Object.keys(CHOICES).join(', ')}, cold, fill, think, reset.`}` }
     }
     rebuild()
     try {
@@ -485,7 +608,7 @@ export const register: Register = (on, options) => {
     // A previewed fill shows the ring even when the gauge is off.
     const ring = fillForce !== undefined && !gaugeOn ? 16 : 0
     return (
-      <Shader module="./earth-shader.ts" values={{ ...tuning, fill: fillForce ?? fill, extras: tuning.extras + ring + (coldForce ?? cold) * 8 }}>
+      <Shader module="./earth-shader.ts" values={{ ...tuning, fill: fillForce ?? fill, extras: tuning.extras + ring + (coldForce ?? cold) * 8, mind: mind() }}>
         <Svg source={EARTH_MAP} alt="A map of the Earth: deep blue oceans, green and sand-colored continents, white poles" />
       </Shader>
     )

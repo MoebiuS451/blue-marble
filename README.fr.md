@@ -23,6 +23,7 @@
 - **La jauge de contexte, un anneau d'orbite.** Un fin anneau autour de la Terre se remplit à mesure que le contexte approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 % de la fenêtre) : vert, ambre dès 60 %, rouge au-delà, avec un second tour et une pulsation lente. Masqué sur la séquence limb.
 - **Cache froid.** Après une heure sans requête (la durée de vie du cache de prompt), toute la planète gèle : une seule gamme de bleu glacé au lieu de ses couleurs, ou une encre bleue sur papier pâle en clair. Elle dégèle à la requête suivante.
 - **Le pointeur.** Un orage le suit sur le globe, avec des éclairs dans les nuages. Un clic fait naître un cyclone autour d'un œil dégagé, qui se défait en une demi-minute ; jusqu'à quatre à la fois.
+- **Claude au travail.** Pendant que Claude réfléchit ou appelle des outils, des orages se forment sur la Terre, éclairs à l'intérieur, de plus en plus souvent à mesure qu'il travaille (plus lentement quand il écrit) ; chaque appel d'outil frappe l'orage le plus récent d'un éclair vif. À la réponse, un anneau parcourt les nuages depuis le centre des orages.
 
 Hommage indirect à Gaia, le visualiseur musical Terre réalisé par Q-Games pour la PlayStation 3 (firmware 2.10, 2007), qui s'appuyait sur l'imagerie NASA Blue Marble. Œuvre indépendante : rien n'en est repris, ni image, ni code.
 
@@ -120,7 +121,7 @@ claude plugin uninstall desktop-blue-marble@desktop-blue-marble
 Deux voies :
 
 1. **La boîte de dialogue.** App : **+** à côté de la zone de saisie, **Plugins**, puis **desktop-blue-marble** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. Depuis un shell : `claude plugin configure desktop-blue-marble@desktop-blue-marble`. Ces réglages sont gardés par Claude Code et valent pour tout nouveau fil.
-2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-blue-marble` liste les réglages et leur valeur ; `/desktop-blue-marble <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-blue-marble reset`. Deux aperçus ne valent que pour le fil : `/desktop-blue-marble cold on` (la Terre gelée) et `/desktop-blue-marble fill 1.05` (l'anneau au-delà du seuil). La commande marche aussi là où l'app n'affiche pas de page de réglages, comme un mod chargé pour une session.
+2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-blue-marble` liste les réglages et leur valeur ; `/desktop-blue-marble <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-blue-marble reset`. Trois aperçus ne valent que pour le fil : `/desktop-blue-marble cold on` (la Terre gelée), `/desktop-blue-marble fill 1.05` (l'anneau au-delà du seuil) et `/desktop-blue-marble think demo` (Claude au travail : 36 s de réflexion, d'appels d'outils, d'écriture et la réponse ; aussi `think on`, `tool`, `answer`, `off`, `auto`). La commande marche aussi là où l'app n'affiche pas de page de réglages, comme un mod chargé pour une session.
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
 | :-- | :-- | :-- |
@@ -139,6 +140,7 @@ Deux voies :
 | Jauge de contexte (`gauge`) | **on**, off | L'anneau d'orbite. |
 | Orages du pointeur (`pointer`) | **on**, off | Orages sous le pointeur, cyclones au clic. |
 | Étoiles (`stars`) | **on**, off | Étoiles discrètes (l'original n'en montrait pas). |
+| Claude au travail (`thinking`) | **on**, off | Orages pendant que Claude travaille, un éclair à chaque appel d'outil, un anneau dans les nuages à la réponse. |
 
 ### Clair et sombre
 
@@ -156,7 +158,8 @@ Le fond de l'app n'accepte aucune image matricielle : seulement du SVG vectoriel
 | --- | --- |
 | `session.start` | Pose le thème (couleurs, styles des messages, verre sur le fond), enregistre `/desktop-blue-marble`, lit les réglages gardés et l'heure de la dernière requête du fil |
 | `session.measure` | Lit la taille du contexte, pour la jauge |
-| `turn.step` | Note l'heure de chaque requête du fil principal (glace du cache froid) dans le stockage du mod |
+| `turn.start`, `turn.complete` | Claude au travail : début ou fin du tour du fil principal (sous-agents exclus) |
+| `turn.step` | Note l'heure de chaque requête du fil principal (glace du cache froid) dans le stockage du mod ; lit si Claude réfléchit, écrit ou appelle un outil (la nature de chaque morceau seulement, jamais son contenu) |
 | `classic.SessionStart` | Sur un fil repris, lit le temps écoulé depuis sa dernière réponse |
 | `command.run` | Répond à `/desktop-blue-marble` |
 | `ui.render` sur `Backdrop` | Dessine le globe par-dessus la carte vectorielle |
