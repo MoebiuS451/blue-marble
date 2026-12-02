@@ -18,7 +18,7 @@
 
 - **Un globe calculé sur le GPU**, pixel par pixel : une fine atmosphère au limbe, le reflet du soleil sur les océans, deux couches de nuages qui tournent indépendamment du sol, une légère phosphorescence des nuages et une aurore côté nuit, la Lune, le Soleil qui se lève derrière la planète avec ses reflets d'objectif.
 - **Six séquences de caméra lentes** en boucle, chacune par un fondu au noir : **glint, disc, quarter, limb, night, sunrise** ; ou une seule tenue.
-- **Le mode clair ou sombre de l'app, suivi** (voir [Clair et sombre](#clair-et-sombre)) : en clair, toute la scène s'affiche en négatif photographique.
+- **Le mode clair ou sombre de l'app, suivi** (voir [Clair et sombre](#clair-et-sombre)) : en clair, la Terre s'affiche à moitié voilée sur une page blanche, plus calme derrière le texte.
 - **Quatre palettes sombres et trois claires** pour la conversation au-dessus de la Terre, avec un verre de transparence réglable.
 - **La jauge de contexte, un anneau d'orbite.** Un fin anneau autour de la Terre se remplit à mesure que le contexte approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 % de la fenêtre) : vert, ambre dès 60 %, rouge au-delà, avec un second tour et une pulsation lente. Masqué sur la séquence limb.
 - **Cache froid.** Après une heure sans requête (la durée de vie du cache de prompt), toute la planète gèle : une seule gamme de bleu glacé au lieu de ses couleurs, ou une encre bleue sur papier pâle en clair. Elle dégèle à la requête suivante.
@@ -31,7 +31,7 @@ Hommage indirect à Gaia, le visualiseur musical Terre réalisé par Q-Games pou
 
 Maquettes du fil dans chaque palette, sur un vrai rendu de la Terre (la mise en page de l'app diffère dans le détail) :
 
-![Les quatre palettes sombres (limb, terminator, mission, aurora) et les trois claires sur le négatif (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
+![Les quatre palettes sombres (limb, terminator, mission, aurora) et les trois claires sur la Terre voilée (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
 
 Les quatre réglages du verre, de `transparent` à `frosted`, en sombre (limb) et en clair (albedo) :
 
@@ -39,14 +39,16 @@ Les quatre réglages du verre, de `transparent` à `frosted`, en sombre (limb) e
 
 ## Installation
 
-Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur ou en ligne de commande. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-blue-marble` ; sa marketplace est ce dépôt, `MoebiuS451/claude-desktop-blue-marble`.
+Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur ou en ligne de commande. Le dépôt est public : aucun compte GitHub n'est nécessaire. Le plugin s'appelle `desktop-blue-marble` ; il figure, avec les autres thèmes Desktop, dans la marketplace `moebius451`, `MoebiuS451/claude-plugins`.
+
+Déjà installé depuis la marketplace propre à ce dépôt (`desktop-blue-marble@desktop-blue-marble`) ? Il continue de marcher et de se mettre à jour ; pour passer à `moebius451`, le désinstaller, puis l'installer comme ci-dessous (les réglages suivent le nom du plugin).
 
 ### Dans l'app Claude pour ordinateur (onglet Code)
 
 `/plugin` ne fonctionne pas dans la zone de saisie de l'app : installer par les menus.
 
 1. Cliquer sur **+** à côté de la zone de saisie, puis **Plugins**.
-2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-desktop-blue-marble`.
+2. Choisir **Add marketplace** et saisir `MoebiuS451/claude-plugins`.
 3. Choisir **Add plugin**, puis **desktop-blue-marble**, et accepter la portée utilisateur.
 4. Quitter complètement l'app (icône de la zone de notification comprise) et la rouvrir : chaque fil garde la version du plugin de son démarrage.
 
@@ -55,13 +57,13 @@ Prérequis : Claude Code 2.1.275 ou ultérieur, par l'app Claude pour ordinateur
 1. Ajouter la marketplace :
 
 ```
-claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
+claude plugin marketplace add MoebiuS451/claude-plugins
 ```
 
 2. Installer le plugin (portée utilisateur) :
 
 ```
-claude plugin install desktop-blue-marble@desktop-blue-marble
+claude plugin install desktop-blue-marble@moebius451
 ```
 
 3. Vérifier :
@@ -70,24 +72,24 @@ claude plugin install desktop-blue-marble@desktop-blue-marble
 claude plugin list
 ```
 
-Attendu : `desktop-blue-marble@desktop-blue-marble`, `Scope: user`, `Status: enabled`.
+Attendu : `desktop-blue-marble@moebius451`, `Scope: user`, `Status: enabled`.
 
 4. Quitter complètement l'app Claude et la rouvrir, ou ouvrir une nouvelle session de terminal.
 
 Installé en portée utilisateur depuis un terminal, le mod se charge aussi dans les fils de l'app.
 
-**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
+**Dans une session Claude Code en terminal**, la même chose en une ligne : `/plugin install desktop-blue-marble --marketplace MoebiuS451/claude-plugins`. Avec les deux commandes `/plugin` (`/plugin marketplace add …`, puis `/plugin install …`), les envoyer **une par une** : attendre la fin de la première (répondre `y` à *Add marketplace?*) ; collées ensemble, la seconde ligne n'est pas exécutée.
 
 Un seul mod de fond à la fois : désactiver tout autre thème de fond (matrix-rain par exemple).
 
 ### Mise à jour
 
 ```
-claude plugin marketplace update desktop-blue-marble
+claude plugin marketplace update moebius451
 ```
 
 ```
-claude plugin update desktop-blue-marble@desktop-blue-marble
+claude plugin update desktop-blue-marble@moebius451
 ```
 
 Puis redémarrer l'app. Le bouton **Update** de la page du plugin dans l'app compare avec la copie locale de la marketplace, pas avec GitHub : il reste grisé tant que la première commande n'a pas tourné.
@@ -100,8 +102,8 @@ Pour une marketplace tierce, elles sont désactivées par défaut. Pour les acti
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "desktop-blue-marble": {
-      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-blue-marble" },
+    "moebius451": {
+      "source": { "source": "github", "repo": "MoebiuS451/claude-plugins" },
       "autoUpdate": true
     }
   }
@@ -113,14 +115,14 @@ Pour une marketplace tierce, elles sont désactivées par défaut. Pour les acti
 ### Désinstallation
 
 ```
-claude plugin uninstall desktop-blue-marble@desktop-blue-marble
+claude plugin uninstall desktop-blue-marble@moebius451
 ```
 
 ## Réglages
 
 Deux voies :
 
-1. **La boîte de dialogue.** App : **+** à côté de la zone de saisie, **Plugins**, puis **desktop-blue-marble** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. Depuis un shell : `claude plugin configure desktop-blue-marble@desktop-blue-marble`. Ces réglages sont gardés par Claude Code et valent pour tout nouveau fil.
+1. **La boîte de dialogue.** App : **+** à côté de la zone de saisie, **Plugins**, puis **desktop-blue-marble** et ses réglages ; enregistrer, puis ouvrir un nouveau fil. Session en terminal : `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. Depuis un shell : `claude plugin configure desktop-blue-marble@moebius451`. Ces réglages sont gardés par Claude Code et valent pour tout nouveau fil.
 2. **La commande, en direct.** Dans n'importe quel fil, `/desktop-blue-marble` liste les réglages et leur valeur ; `/desktop-blue-marble <réglage> <valeur>` en change un aussitôt, par exemple `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. Le changement est gardé par le mod d'un fil à l'autre et prime sur la boîte de dialogue jusqu'à `/desktop-blue-marble reset`. Trois aperçus ne valent que pour le fil : `/desktop-blue-marble cold on` (la Terre gelée), `/desktop-blue-marble fill 1.05` (l'anneau au-delà du seuil) et `/desktop-blue-marble think demo` (Claude au travail : 36 s de réflexion, d'appels d'outils, d'écriture et la réponse ; aussi `think on`, `tool`, `answer`, `off`, `auto`). La commande marche aussi là où l'app n'affiche pas de page de réglages, comme un mod chargé pour une session.
 
 | Réglage (nom de commande) | Valeurs (défaut en gras) | Effet |
@@ -136,6 +138,7 @@ Deux voies :
 | Luminosité (`brightness`) | dim, **normal**, bright | Exposition de la Terre derrière le texte. |
 | Taille de la Terre (`scale`) | large, medium, **small**, smaller, tiny | 1, ~0,7, 0,5, ~0,35, 0,25 du cadrage d'origine. Moins large que 1,5 fois la colonne de conversation, son centre se cale sur le bord gauche ou droit de la colonne, un côté tiré au sort à chaque séquence. |
 | Verre (`veil`) | transparent, clear, **normal**, frosted | Combien le verre voile la Terre derrière la conversation, à flou égal (voir les maquettes). |
+| Présence de la Terre (`presence`) | **auto**, 100, 70, 50, 30, -100 | Part de Terre visible, comme si elle était en partie transparente sur la page blanche en clair ou sur le noir en sombre ; plus le chiffre est bas, plus elle est pâle et grise. auto : 100 en sombre, 50 en clair. Un chiffre s'applique aux deux modes. -100 : le négatif photographique de toute la scène (espace blanc, Terre sable et ambre, étoiles sombres). |
 | Aurore (`aurora`) | **on**, off | Aurore autour du pôle Nord pendant la séquence de nuit. |
 | Jauge de contexte (`gauge`) | **on**, off | L'anneau d'orbite. |
 | Orages du pointeur (`pointer`) | **on**, off | Orages sous le pointeur, cyclones au clic. |
@@ -144,7 +147,7 @@ Deux voies :
 
 ### Clair et sombre
 
-Avec `mode` sur **auto** (par défaut), le mod suit le mode clair ou sombre choisi dans l'app et n'en impose aucun. En sombre, la Terre en couleurs vraies sur le noir de l'espace. En clair, la même scène en négatif photographique, comme sur une planche-contact : espace blanc, planète sable et ambre, étoiles sombres ; l'anneau de contexte garde ses couleurs. Chaque mode a ses palettes, choisies séparément (`palette`, `paper`). `dark` ou `light` impose un mode quel que soit celui de l'app. Sous Réduire les animations ou sur GPU faible, la carte plate s'affiche en couleurs vraies dans les deux modes.
+Avec `mode` sur **auto** (par défaut), le mod suit le mode clair ou sombre choisi dans l'app et n'en impose aucun. En sombre, la Terre en couleurs vraies sur le noir de l'espace. En clair, la Terre sur une page blanche, à moitié voilée, comme si elle était en partie transparente : couleurs plus pâles et un peu plus grises, côté nuit gris moyen plutôt que noir, sans étoiles ; l'anneau de contexte garde ses couleurs. `presence` règle la part de Terre visible. Chaque mode a ses palettes, choisies séparément (`palette`, `paper`). `dark` ou `light` impose un mode quel que soit celui de l'app. Sous Réduire les animations ou sur GPU faible, la carte plate s'affiche en couleurs vraies dans les deux modes.
 
 ## Prérequis
 
@@ -170,7 +173,7 @@ Aucun accès réseau, aucun processus, aucun fichier lu ni écrit sauf un : pour
 - `hooks/register.tsx` : le thème, les réglages, la commande et le fond.
 - `hooks/scene.ts` : la carte générée ; `docs/map-preview.svg` est la même carte, à regarder.
 - `gen-photo.py` : construit la carte (Pillow, NumPy, SciPy, scikit-image).
-- `tools/preview.html` : copie WebGL du shader pour rendre des images hors de l'app (`light=1` le négatif) ; `shoot.ps1` rend des vues fixes, `mockups.ps1` les maquettes ci-dessus, `make-web.ps1` en tire `web-version/index.html`.
+- `tools/preview.html` : copie WebGL du shader pour rendre des images hors de l'app (`light=1` le mode clair, `presence=0-4`) ; `shoot.ps1` rend des vues fixes, `mockups.ps1` les maquettes ci-dessus, `make-web.ps1` en tire `web-version/index.html`.
 
 ## Crédits et licence
 

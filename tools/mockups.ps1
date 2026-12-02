@@ -1,4 +1,4 @@
-# Renders the Earth (dark, and light: its negative), lays mockup.html over it for each
+# Renders the Earth (dark, and light: half veiled over a white page), lays mockup.html over it for each
 # palette and each glass, then tiles them into docs/mockup-palettes.png and docs/mockup-glass.png.
 # .\mockups.ps1   (software WebGL in headless Edge; a few minutes)
 $root = Split-Path $PSScriptRoot

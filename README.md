@@ -18,7 +18,7 @@ English | [Français](README.fr.md)
 
 - **A globe traced on the GPU**, pixel by pixel: a thin scattering atmosphere at the limb, the sun's glint on the oceans, two layers of clouds that turn apart from the ground, a faint cold glow in the night clouds and an aurora, the Moon, the Sun rising from behind the planet with its lens flare.
 - **Six slow camera sequences** in a loop, each fading through black: **glint, disc, quarter, limb, night, sunrise**; or hold one.
-- **The app's light or dark mode, followed** (see [Light and dark](#light-and-dark)): in light, the whole scene shows as its photographic negative.
+- **The app's light or dark mode, followed** (see [Light and dark](#light-and-dark)): in light, the Earth shows half veiled over a white page, calmer behind the text.
 - **Four dark palettes and three light ones** for the conversation over the Earth, with a glass of adjustable transparency.
 - **The context gauge, an orbit ring.** A thin ring round the Earth fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window): green, amber from 60%, red past it, with a second lap and a slow pulse. Hidden on the limb sequence.
 - **Cold cache.** After an hour without a request (the prompt cache's lifetime) the whole planet turns to ice: one cold blue scale instead of its colours, or blue ink on pale paper in light. It thaws at the next request.
@@ -31,7 +31,7 @@ An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the
 
 Mockups of the thread in each palette, over a real render of the Earth (the app's own layout differs in detail):
 
-![The four dark palettes (limb, terminator, mission, aurora) and the three light ones over the negative (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
+![The four dark palettes (limb, terminator, mission, aurora) and the three light ones over the veiled Earth (stratus, albedo, cyanotype)](docs/mockup-palettes.png?v=2026-12-01)
 
 The four glass settings, from `transparent` to `frosted`, in dark (limb) and light (albedo):
 
@@ -39,14 +39,16 @@ The four glass settings, from `transparent` to `frosted`, in dark (limb) and lig
 
 ## Install
 
-Requirements: Claude Code 2.1.275 or later, through the Claude desktop app or the CLI. The repository is public: no GitHub account is needed. The plugin is named `desktop-blue-marble`; its marketplace is this repository, `MoebiuS451/claude-desktop-blue-marble`.
+Requirements: Claude Code 2.1.275 or later, through the Claude desktop app or the CLI. The repository is public: no GitHub account is needed. The plugin is named `desktop-blue-marble`; it is listed, with the other Desktop themes, in the `moebius451` marketplace, `MoebiuS451/claude-plugins`.
+
+Already installed from this repository's own marketplace (`desktop-blue-marble@desktop-blue-marble`)? It keeps working and updating; to move to `moebius451`, uninstall it, then install as below (your settings are kept by the plugin's name).
 
 ### In the Claude desktop app (Code tab)
 
 `/plugin` does not run in the desktop app's prompt box: install through the app's menus.
 
 1. Click **+** next to the prompt box, then **Plugins**.
-2. Choose **Add marketplace** and enter `MoebiuS451/claude-desktop-blue-marble`.
+2. Choose **Add marketplace** and enter `MoebiuS451/claude-plugins`.
 3. Choose **Add plugin**, then **desktop-blue-marble**, and accept the user scope.
 4. Quit the app completely (including its notification-area icon) and reopen it: each thread keeps the plugin version it started with.
 
@@ -55,13 +57,13 @@ Requirements: Claude Code 2.1.275 or later, through the Claude desktop app or th
 1. Add the marketplace:
 
 ```
-claude plugin marketplace add MoebiuS451/claude-desktop-blue-marble
+claude plugin marketplace add MoebiuS451/claude-plugins
 ```
 
 2. Install the plugin (user scope):
 
 ```
-claude plugin install desktop-blue-marble@desktop-blue-marble
+claude plugin install desktop-blue-marble@moebius451
 ```
 
 3. Check:
@@ -70,24 +72,24 @@ claude plugin install desktop-blue-marble@desktop-blue-marble
 claude plugin list
 ```
 
-Expected: `desktop-blue-marble@desktop-blue-marble`, `Scope: user`, `Status: enabled`.
+Expected: `desktop-blue-marble@moebius451`, `Scope: user`, `Status: enabled`.
 
 4. Quit the Claude app completely and reopen it, or start a new terminal session.
 
 Installed at the user scope from a terminal, the mod also loads in the desktop app's threads.
 
-**Inside a Claude Code terminal session**, the same in one line: `/plugin install desktop-blue-marble --marketplace MoebiuS451/claude-desktop-blue-marble`. If you use the two `/plugin` commands instead (`/plugin marketplace add …`, then `/plugin install …`), send them **one at a time**: wait for the first to finish (answer `y` to *Add marketplace?*); pasted together, the second line is not run.
+**Inside a Claude Code terminal session**, the same in one line: `/plugin install desktop-blue-marble --marketplace MoebiuS451/claude-plugins`. If you use the two `/plugin` commands instead (`/plugin marketplace add …`, then `/plugin install …`), send them **one at a time**: wait for the first to finish (answer `y` to *Add marketplace?*); pasted together, the second line is not run.
 
 Use one background mod at a time: turn off any other background theme (such as matrix-rain).
 
 ### Update
 
 ```
-claude plugin marketplace update desktop-blue-marble
+claude plugin marketplace update moebius451
 ```
 
 ```
-claude plugin update desktop-blue-marble@desktop-blue-marble
+claude plugin update desktop-blue-marble@moebius451
 ```
 
 Then restart the app. The **Update** button on the plugin's page in the desktop app compares with the local copy of the marketplace, not with GitHub: it stays greyed out until the first command above has run.
@@ -100,8 +102,8 @@ For a third-party marketplace, automatic updates are off by default. To turn the
 {
   "env": { "FORCE_AUTOUPDATE_PLUGINS": "1" },
   "extraKnownMarketplaces": {
-    "desktop-blue-marble": {
-      "source": { "source": "github", "repo": "MoebiuS451/claude-desktop-blue-marble" },
+    "moebius451": {
+      "source": { "source": "github", "repo": "MoebiuS451/claude-plugins" },
       "autoUpdate": true
     }
   }
@@ -113,14 +115,14 @@ For a third-party marketplace, automatic updates are off by default. To turn the
 ### Uninstall
 
 ```
-claude plugin uninstall desktop-blue-marble@desktop-blue-marble
+claude plugin uninstall desktop-blue-marble@moebius451
 ```
 
 ## Settings
 
 Two ways to change them:
 
-1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **desktop-blue-marble** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. From a shell: `claude plugin configure desktop-blue-marble@desktop-blue-marble`. These are kept by Claude Code and apply to every new thread.
+1. **The settings dialog.** Desktop app: click **+** next to the prompt box, **Plugins**, then **desktop-blue-marble** and its settings; save, then start a new thread. Terminal session: `/plugin`, **Installed**, **desktop-blue-marble**, **Configure**. From a shell: `claude plugin configure desktop-blue-marble@moebius451`. These are kept by Claude Code and apply to every new thread.
 2. **The command, live.** In any thread, `/desktop-blue-marble` lists the settings and their current values; `/desktop-blue-marble <setting> <value>` changes one at once, for example `/desktop-blue-marble sequence night`, `/desktop-blue-marble palette aurora`, `/desktop-blue-marble veil frosted`. The change is kept by the mod across threads and overrides the dialog until `/desktop-blue-marble reset`. Three previews last for the thread only: `/desktop-blue-marble cold on` (the frozen Earth) `/desktop-blue-marble fill 1.05` (the ring past the threshold) and `/desktop-blue-marble think demo` (Claude at work: 36 s of thinking, tool calls, writing and the answer; also `think on`, `tool`, `answer`, `off`, `auto`). The command also works where the app shows no settings page, such as a mod loaded for one session.
 
 | Setting (command name) | Values (default in bold) | What it does |
@@ -136,6 +138,7 @@ Two ways to change them:
 | Brightness (`brightness`) | dim, **normal**, bright | Exposure of the Earth behind the text. |
 | Earth size (`scale`) | large, medium, **small**, smaller, tiny | 1, ~0.7, 0.5, ~0.35, 0.25 of the framing as designed. Once it is narrower than 1.5 times the conversation column, its centre sits on the column's left or right edge, a side drawn at random for each sequence. |
 | Glass (`veil`) | transparent, clear, **normal**, frosted | How much the glass veils the Earth behind the conversation, same blur (see the mockups above). |
+| Earth presence (`presence`) | **auto**, 100, 70, 50, 30, -100 | How much of the Earth shows, as if partly see-through over the white page in light or over black in dark; the lower, the paler and greyer. auto: 100 in dark, 50 in light. A number sets it in both modes. -100: the photographic negative of the whole scene (white space, a sand-and-amber Earth, dark stars). |
 | Aurora (`aurora`) | **on**, off | Aurora round the north pole during the night sequence. |
 | Context gauge (`gauge`) | **on**, off | The orbit ring. |
 | Pointer storms (`pointer`) | **on**, off | Storms under the pointer, cyclones on click. |
@@ -144,7 +147,7 @@ Two ways to change them:
 
 ### Light and dark
 
-With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Dark mode is the Earth in true colours over the black of space. Light mode is the same scene as its photographic negative, as on a contact sheet: white space, a sand-and-amber planet, dark stars; the context ring keeps its own colours. Each mode has its own palettes, chosen separately (`palette`, `paper`). `dark` or `light` forces one mode whatever the app shows. Under Reduce Motion or on a weak GPU, the flat map shows in true colours in both modes.
+With `mode` at **auto** (the default) the mod follows the light or dark mode chosen in the app and never imposes one. Dark mode is the Earth in true colours over the black of space. Light mode puts the Earth on a white page, half veiled, as if it were partly see-through: its colours paler and a little greyer, its night side mid grey rather than black, no stars; the context ring keeps its own colours. `presence` sets how much of the Earth shows. Each mode has its own palettes, chosen separately (`palette`, `paper`). `dark` or `light` forces one mode whatever the app shows. Under Reduce Motion or on a weak GPU, the flat map shows in true colours in both modes.
 
 ## Requirements
 
@@ -170,7 +173,7 @@ No network access, no process, no file read or written but one: for a thread the
 - `hooks/register.tsx`: the theme, the settings, the command and the backdrop.
 - `hooks/scene.ts`: the generated map; `docs/map-preview.svg` is the same map, to look at.
 - `gen-photo.py`: builds the map (Pillow, NumPy, SciPy, scikit-image).
-- `tools/preview.html`: a WebGL copy of the shader to render frames outside the app (`light=1` the negative); `shoot.ps1` renders stills, `mockups.ps1` the mockups above, `make-web.ps1` builds `web-version/index.html` from it.
+- `tools/preview.html`: a WebGL copy of the shader to render frames outside the app (`light=1` the light mode, `presence=0-4`); `shoot.ps1` renders stills, `mockups.ps1` the mockups above, `make-web.ps1` builds `web-version/index.html` from it.
 
 ## Credits and licence
 

@@ -3,8 +3,9 @@ import type { Register, ThemeSetArgs } from 'claude-code'
 import { makeColors } from './make-colors.js'
 import { EARTH_MAP } from './scene'
 
-// Four dark palettes over the black of space, three light ones over its photographic
-// negative. The Earth carries the color; the interface stays quiet around it.
+// Four dark palettes over the black of space, three light ones over a white page
+// where the Earth shows half veiled. The Earth carries the color; the interface
+// stays quiet around it.
 type Hex = `#${string}`
 
 type Palette = {
@@ -92,7 +93,7 @@ const PALETTES: Record<string, Palette> = {
   },
 }
 
-// Light: pale pages over the negative (white space, a sand-and-amber Earth). In light
+// Light: pale pages over the white page and its half-veiled Earth. In light
 // makeColors requires surface-2 and surface-3 to match: the fourth surface repeats.
 const PAPER: Record<string, Palette> = {
   // Stratus: high cloud, a cool grey-blue page, an atmosphere-blue accent
@@ -112,7 +113,7 @@ const PAPER: Record<string, Palette> = {
     heading: { fontFamily: ['sans'], fontWeight: 'semibold', letterSpacing: 0.5, color: '#14202e' },
   },
   // Albedo: the white the Earth reflects; graphite ink, a burnt-orange accent (the
-  // negative of the atmosphere's blue)
+  // complement of the atmosphere's blue)
   albedo: {
     label: 'Albedo',
     accent: '#a84a14',
@@ -228,6 +229,10 @@ const GLOW: Record<string, number> = { soft: 0, normal: 1, strong: 2 }
 const NIGHTGLOW: Record<string, number> = { off: 0, soft: 1, normal: 2, bright: 3 }
 const BRIGHTNESS: Record<string, number> = { dim: 0.45, normal: 0.62, bright: 0.85 }
 const VEIL: Record<string, number> = { transparent: 0.3, clear: 0.45, normal: 0.62, frosted: 0.78 }
+// How much of the Earth shows, as if partly see-through over the page (light) or
+// black (dark); auto is 100% in dark, 50% in light; -100 the photographic negative
+// (shader value extras, +128 x level)
+const PRESENCE: Record<string, number> = { auto: 0, '100': 1, '70': 2, '50': 3, '30': 4, '-100': 5 }
 // The Earth's size against the framing as designed (large): about 1, 0.7, 0.5, 0.35, 0.25
 const SCALE: Record<string, number> = { large: 1, medium: 0.7, small: 0.5, smaller: 0.35, tiny: 0.25 }
 
@@ -250,6 +255,7 @@ export const register: Register = (on, options) => {
     brightness: Object.keys(BRIGHTNESS),
     scale: Object.keys(SCALE),
     veil: Object.keys(VEIL),
+    presence: Object.keys(PRESENCE),
     aurora: ['on', 'off'],
     gauge: ['on', 'off'],
     pointer: ['on', 'off'],
@@ -294,7 +300,8 @@ export const register: Register = (on, options) => {
         (on_('pointer') ? 4 : 0) +
         (gaugeOn ? 16 : 0) +
         (mode === 'light' ? 32 : 0) +
-        (mode === 'dark' ? 64 : 0),
+        (mode === 'dark' ? 64 : 0) +
+        128 * pick(PRESENCE, opt('presence'), 0),
       exposure: pick(BRIGHTNESS, opt('brightness'), 0.62),
       scale: pick(SCALE, opt('scale'), 0.5),
     }

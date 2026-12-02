@@ -1,5 +1,5 @@
 # Builds web-version/index.html from tools/preview.html: the same shader, run live in the
-# whole window, following the system's light or dark mode (light = the negative), with
+# whole window, following the system's light or dark mode (light = the Earth half veiled over a white page), with
 # the pointer (storms under it, a cyclone where it clicks). The map is embedded.
 # Run again whenever the preview changes: .\make-web.ps1
 $root = Split-Path $PSScriptRoot

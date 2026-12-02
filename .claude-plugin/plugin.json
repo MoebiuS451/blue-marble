@@ -1,7 +1,7 @@
 {
   "name": "desktop-blue-marble",
-  "version": "0.1.24",
-  "description": "Desktop Blue Marble: the Earth seen from orbit behind the Claude desktop app, a GPU globe with atmosphere, sun glint, clouds, a night glow, six slow camera sequences and storms while Claude works, under a glass theme that follows the app's light or dark mode (in light, the scene's photographic negative). Settings by dialog or by the /desktop-blue-marble command. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-12-02.",
+  "version": "0.1.25",
+  "description": "Desktop Blue Marble: the Earth seen from orbit behind the Claude desktop app, a GPU globe with atmosphere, sun glint, clouds, a night glow, six slow camera sequences and storms while Claude works, under a glass theme that follows the app's light or dark mode (in light, the Earth half veiled over a white page). Settings by dialog or by the /desktop-blue-marble command. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-12-02.",
   "author": {
     "name": "Olivier BERTHIER Msc"
   },
@@ -12,7 +12,7 @@
     "mode": {
       "type": "string",
       "title": "Light or dark",
-      "description": "auto follows the app's mode (default); dark or light forces one. In light the Earth shows as its photographic negative.",
+      "description": "auto follows the app's mode (default); dark or light forces one. In light the Earth shows half veiled over a white page (see Earth presence).",
       "options": [
         "auto",
         "dark",
@@ -139,6 +139,20 @@
         "frosted"
       ],
       "default": "normal"
+    },
+    "presence": {
+      "type": "string",
+      "title": "Earth presence",
+      "description": "How much of the Earth shows, as if it were partly see-through: over a white page in light, over black in dark. auto: 100% in dark, 50% in light (default). 100, 70, 50 or 30 sets it in both modes; the lower, the paler and greyer. -100: the photographic negative of the whole scene (white space, dark stars).",
+      "options": [
+        "auto",
+        "100",
+        "70",
+        "50",
+        "30",
+        "-100"
+      ],
+      "default": "auto"
     },
     "aurora": {
       "type": "boolean",

@@ -15,7 +15,7 @@
 // Query: ?shot=0..5&ph=0..1&tex=../docs/map-preview.svg&clouds=1.35&glow=1&nightglow=1&exposure=0.62
 //        px,py pointer (px); cx,cy cyclone (default the pointer); page = seconds since the click
 //        colL,colR the conversation column (shares of the width; the app reads it)
-//        light=0 dark | 1 light (the photographic negative, as the mod); fade=0..1
+//        light=0 dark | 1 light (the Earth veiled over a white page, as the mod); presence=0 auto | 1 100% | 2 70% | 3 50% | 4 30% | 5 -100% (negative); fade=0..1
 const Q = new URLSearchParams(location.search)
 const num = (k, d) => (Q.has(k) ? parseFloat(Q.get(k)) : d)
 const W = num('w', innerWidth), H = num('h', innerHeight)
@@ -28,7 +28,7 @@ const FS = `#extension GL_OES_standard_derivatives : enable
 precision highp float;
 uniform vec2 size; uniform float time, ph, idxf, clouds, glow, lights, stars, aurora, exposure;
 uniform sampler2D map;
-uniform vec2 ptr, cyc, col; uniform float page, scale, cold, fill, nightglow, light, fade;
+uniform vec2 ptr, cyc, col; uniform float page, scale, cold, fill, nightglow, light, fade, presence;
 uniform vec4 S[24];
 uniform vec4 C[40];
 float h3(vec3 p){ p=fract(p*0.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
@@ -160,13 +160,13 @@ void main(){
     float g=smoothstep(gr,gr*0.6,gd)*0.05+exp(-gd*gd/(gr*gr*0.15))*0.03;
     ghosts+=(k<0.?vec3(1.,0.45,0.25):vec3(0.3,0.8,0.9))*g; }
   col+=(vec3(1.,0.9,0.75)*rays+ghosts)*on;
-  float lum=dot(col,vec3(0.2126,0.7152,0.0722)); vec3 ice=mix(vec3(0.42,0.68,1.)*lum*1.15,vec3(0.86,0.95,1.)*lum,smoothstep(0.25,1.1,lum)); col=mix(col,ice,cold*(1.-light));
+  float lum=dot(col,vec3(0.2126,0.7152,0.0722)); vec3 ice=mix(vec3(0.42,0.68,1.)*lum*1.15,vec3(0.86,0.95,1.)*lum,smoothstep(0.25,1.1,lum)); col=mix(col,ice,cold);
   float ringInk=0.;
   { float camD=length(ro); float ringR=1.38; vec3 nrm=normalize(uc*0.94-fwd*0.34); float den=dot(rd,nrm);
     float tr=-dot(ro,nrm)/(abs(den)>0.0001?den:0.0001); vec3 rp=ro+rd*tr; float rr=length(rp);
     float tE=hit>0.5?t:100000.; float front=(tr>0.&&tr<tE)?1.:0.;
     vec3 e1=normalize(rc-nrm*dot(rc,nrm)); vec3 e2=cross(nrm,e1); float arc=fract(atan(dot(rp,e2),dot(rp,e1))/6.2832+0.75);
-    vec3 gT0=mix(mix(vec3(0.32,0.86,0.55),vec3(1.,0.76,0.28),smoothstep(0.55,0.65,fill)),vec3(1.,0.3,0.22),smoothstep(0.95,1.,fill)); vec3 gT=mix(gT0,1.-gT0,light);
+    vec3 gT0=mix(mix(vec3(0.32,0.86,0.55),vec3(1.,0.76,0.28),smoothstep(0.55,0.65,fill)),vec3(1.,0.3,0.22),smoothstep(0.95,1.,fill)); vec3 gT=mix(gT0,1.-gT0,floor(presence+0.5)>4.5?1.:0.);
     float aa=max(fwidth(rr),0.0001);
     float lap1=(1.-smoothstep(aa*0.7,aa*1.7,abs(rr-ringR)))+exp(-abs(rr-ringR)/(aa*5.))*0.25;
     float lap2=(1.-smoothstep(aa*0.5,aa*1.4,abs(rr-ringR*1.05)))+exp(-abs(rr-ringR*1.05)/(aa*4.))*0.2;
@@ -176,11 +176,22 @@ void main(){
     col+=(gT*(lap1*mix(0.08,0.9,d1)+lap2*d2*0.8)+vec3(0.6,0.7,0.8)*lap1*(1.-d1)*0.06)*show; }
   vec3 ex=col*exposure; vec3 toned=1.-exp(-ex*1.5);
   vec3 o=sqrt(max(toned,0.));
-  // Light: the photographic negative; cold then inks it in Prussian blue on pale paper
-  o=mix(o,1.-o,light); float nl=dot(o,vec3(0.2126,0.7152,0.0722));
-  o=mix(o,mix(vec3(0.1,0.27,0.5),vec3(0.94,0.97,1.),nl),cold*light*(1.-clamp(ringInk*1.5,0.,1.)));
-  vec3 bg=vec3(light);
-  gl_FragColor=vec4(mix(bg,o,fade),1.);
+  // Presence: the Earth as if partly see-through over a white page (light) or black
+  // (dark), colours computed; auto 100% in dark, 50% in light (as the mod)
+  float pres=floor(presence+0.5);
+  float level=pres<0.5?mix(1.,0.5,light):pres<1.5?1.:pres<2.5?0.7:pres<3.5?0.5:0.3;
+  vec3 paper=vec3(0.98,0.98,0.976); vec3 base=mix(vec3(0.),paper,light);
+  float ml=dot(o,vec3(0.2126,0.7152,0.0722));
+  vec3 soft=mix(o,mix(vec3(ml),o,0.75),clamp((1.-level)*2.,0.,1.));
+  float keep=clamp(ringInk*1.5,0.,1.);
+  vec3 globe=mix(mix(base,soft,level),o,keep);
+  float air=clamp(ml*1.6,0.,1.);
+  vec3 skyL=mix(mix(paper,vec3(0.62,0.74,0.9),air*0.45*level),o,keep);
+  vec3 sky=mix(o,skyL,light);
+  float edge=smoothstep(0.,max(fwidth(disc)*1.5,1e-5),disc)*(b<0.?1.:0.);
+  float negOn=pres>4.5?1.:0.;
+  o=mix(mix(sky,globe,edge),1.-o,negOn);
+  gl_FragColor=vec4(mix(mix(base,vec3(1.),negOn),o,fade),1.);
 }`
 
 const SHOTS = window.SHOTS, CITIES = window.CITIES
@@ -203,7 +214,7 @@ function setup(img) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   const u = n => gl.getUniformLocation(pr, n)
   gl.uniform2f(u('size'), W, H); gl.uniform2f(u('col'), num('colL', 0.3), num('colR', 0.7))
-  for (const [k, d] of [['clouds',1.35],['glow',1],['lights',0],['stars',1],['aurora',1],['exposure',0.62],['scale',0.5],['cold',0],['fill',0.4],['nightglow',1],['light',0]]) gl.uniform1f(u(k), num(k, d))
+  for (const [k, d] of [['clouds',1.35],['glow',1],['lights',0],['stars',1],['aurora',1],['exposure',0.62],['scale',0.5],['cold',0],['fill',0.4],['nightglow',1],['light',0],['presence',0]]) gl.uniform1f(u(k), num(k, d))
   gl.uniform4fv(u('S'), new Float32Array(SHOTS.flat())); gl.uniform4fv(u('C'), new Float32Array(CITIES.flat()))
   // One frame: o = { time, ph, idx, ptr: [x, y] px or -1, cyc: [x, y], page, fade, light? }
   return (o) => {
