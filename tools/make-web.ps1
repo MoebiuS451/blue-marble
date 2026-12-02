@@ -1,6 +1,6 @@
 # Builds web-version/index.html from tools/preview.html: the same shader, run live in the
 # whole window, following the system's light or dark mode (light = the Earth half veiled over a white page), with
-# the pointer (storms under it, a cyclone where it clicks). The map is embedded.
+# the pointer (a cyclone under it, a thunderstorm where it clicks). The map is embedded.
 # Run again whenever the preview changes: .\make-web.ps1
 $root = Split-Path $PSScriptRoot
 $src = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'preview.html'))
@@ -40,7 +40,7 @@ const live = (draw) => {
       tt += dt
       const n = Math.floor(tt / dur), ph = (tt % dur) / dur
       const idx = hold > 0 ? Math.min(hold - 1, 5) : n % 6
-      if (n !== seqAt) { seqAt = n; cyc = [-1, -1] }   // a cyclone ends with its sequence
+      if (n !== seqAt) { seqAt = n; cyc = [-1, -1] }   // a click storm ends with its sequence
       const fade = Math.min(Math.max(ph / 0.06, 0), 1) * Math.min(Math.max((1 - ph) / 0.06, 0), 1)
       const f = (x) => x * x * (3 - 2 * x)
       draw({ time: tt, ph, idx, ptr, cyc, page: tt - pressAt, fade: f(fade), light })

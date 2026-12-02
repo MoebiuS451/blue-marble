@@ -53,8 +53,8 @@ rep('    float dk=cloudAt(nd,lat).x;',
       else { float r=0.04+kAge*0.75; float e=1.-smoothstep(0.05,0.4,kAge);
         elve=(exp(-((sk-r)*(sk-r))/0.00035)+exp(-(sk*sk)/0.0012)*0.6*knock)*e*(kAge<1.?1.:0.); } }
     if(ans<40.){ float sa=length(ne-ansC);
-      if(av<1.5){ float power=smoothstep(0.,3.,ans)*(1.-smoothstep(14.,24.,ans));
-        float swirl=power*exp(-(sa*sa)/0.035)*(2.8+ans*0.35); vec3 ax=normalize(vec3(ansC.x*cs2-ansC.z*sn2,ansC.y,ansC.x*sn2+ansC.z*cs2));
+      if(av<1.5){ float power=smoothstep(0.,1.2,ans)*(1.-smoothstep(4.5,9.,ans));
+        float swirl=power*exp(-(sa*sa)/0.035)*(2.8+ans*0.5); vec3 ax=normalize(vec3(ansC.x*cs2-ansC.z*sn2,ansC.y,ansC.x*sn2+ansC.z*cs2));
         float cw=cos(swirl), sw=sin(swirl); nd=nd*cw+cross(ax,nd)*sw+ax*(dot(ax,nd)*(1.-cw));
         arms=max(arms,power*exp(-(sa*sa)/0.06)*smoothstep(0.015,0.05,sa)); eye*=1.-power*(1.-smoothstep(0.01,0.03,sa)); }
       else if(av>2.5){ float r=0.08+ans*0.6; float env=(1.-smoothstep(1.8,3.6,ans))*smoothstep(0.,0.3,ans);

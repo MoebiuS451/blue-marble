@@ -11,7 +11,7 @@
 <script>
 // A WebGL copy of hooks/earth-shader.ts, to look at the render outside the app.
 // Query: ?shot=0..5&ph=0..1&tex=../docs/map-preview.svg&clouds=1.35&glow=1&nightglow=1&exposure=0.62
-//        px,py pointer (px); cx,cy cyclone (default the pointer); page = seconds since the click
+//        px,py pointer (px, a cyclone under it); cx,cy click storm (default the pointer); page = seconds since the click
 //        colL,colR the conversation column (shares of the width; the app reads it)
 //        light=0 dark | 1 light (the Earth veiled over a white page, as the mod); presence=0 auto | 1 100% | 2 70% | 3 50% | 4 30% | 5 -100% (negative); fade=0..1
 const Q = new URLSearchParams(location.search)
@@ -99,15 +99,23 @@ void main(){
     vec3 sunCol=mix(vec3(1.,0.5,0.28),vec3(1.,0.97,0.92),smoothstep(0.,0.35,ndl));
     float sl=time*0.0007*6.2832, cs2=cos(sl), sn2=sin(sl); vec3 nd=vec3(ne.x*cs2-ne.z*sn2,ne.y,ne.x*sn2+ne.z*cs2);
     float vl=-time*0.0004*6.2832+2.3, cs3=cos(vl), sn3=sin(vl); vec3 nv=vec3(ne.x*cs3-ne.z*sn3,ne.y,ne.x*sn3+ne.z*cs3);
-    // simulated pointer storm and cyclone at ptr (screen px), page = seconds since the click
-    float thunder=0., arms=0., eye=1.;
+    // simulated pointer cyclone at ptr (screen px) and click storm at cyc, page = seconds since the click
+    float thunder=0., arms=0., eye=1., pflash=0.;
     vec4 pg=onGlobe(ptr,ro,fwd,rc,uc,th,shift,cs,sn), cg=onGlobe(cyc,ro,fwd,rc,uc,th,shift,cs,sn);
-    if(cg.w>0.5){ vec3 pe=cg.xyz; float sd=length(ne-pe); float power=smoothstep(0.,3.,page)*(1.-smoothstep(18.,32.,page));
-      float swirl=power*exp(-(sd*sd)/0.03)*(2.5+page*0.35); vec3 ax=normalize(pe);
+    if(pg.w>0.5){ vec3 pe=pg.xyz; float sd=length(ne-pe);
+      float swirl=exp(-(sd*sd)/0.03)*3.2; vec3 ax=normalize(pe);
       float cw=cos(swirl), sw=sin(swirl); vec3 rt=ne*cw+cross(ax,ne)*sw+ax*(dot(ax,ne)*(1.-cw));
       nd=vec3(rt.x*cs2-rt.z*sn2,rt.y,rt.x*sn2+rt.z*cs2);
-      arms=power*exp(-(sd*sd)/0.05)*smoothstep(0.015,0.05,sd); eye=1.-power*(1.-smoothstep(0.01,0.03,sd)); }
-    if(pg.w>0.5){ float sd=length(ne-pg.xyz); thunder=exp(-(sd*sd)/0.004); }
+      arms=exp(-(sd*sd)/0.05)*smoothstep(0.015,0.05,sd); eye=smoothstep(0.01,0.03,sd); }
+    if(cg.w>0.5){ vec3 pe=cg.xyz; float sd=length(ne-pe); float life=smoothstep(0.,0.5,page)*(1.-smoothstep(6.,9.,page));
+      thunder=exp(-(sd*sd)/0.005)*life;
+      vec3 t1=normalize(cross(pe,vec3(0.,1.,0.001))), t2=cross(pe,t1);
+      for(int k=0;k<3;k++){ float clk=time*1.7+float(k)*0.37; float tq=floor(clk), f=clk-tq;
+        float fire=h3(vec3(tq,float(k),37.))>0.3?1.:0.;
+        vec3 spot=normalize(pe+(t1*(h3(vec3(tq,float(k),11.))-0.5)+t2*(h3(vec3(tq,float(k),23.))-0.5))*0.1);
+        float dq=length(ne-spot); float flick=(f<0.06?1.:0.)+(f>0.1&&f<0.14?0.55:0.)+(f>0.2&&f<0.22?0.3:0.);
+        pflash+=(exp(-(dq*dq)/0.00008)*1.2+exp(-(dq*dq)/0.0008)*0.18)*flick*fire*life; }
+      pflash+=exp(-max(page,0.)*4.)*exp(-(sd*sd)/0.005)*0.8; }
     float dk=cloudAt(nd,lat).x; float cover=clamp((max(dk*(0.7+0.6*fy),cloudAt(nv,lat).y*0.4)+arms*dk*0.9+thunder*0.55)*eye*clouds,0.,1.);
     vec3 Hh=normalize(L-rd); float nh=max(dot(n,Hh),0.);
     float glint=(pow(nh,220.)*3.+pow(nh,22.)*0.12)*(1.-land)*day*(1.-cover);
@@ -116,6 +124,7 @@ void main(){
     vec3 ground=tex*(sunCol*diff*1.1+shade)+vec3(0.02,0.05,0.12)*fres*day*(1.-land);
     vec3 cloud=vec3(0.92,0.94,0.98)*(sunCol*diff+shade*1.5)*(1.-thunder*0.35);
     col=mix(ground,cloud,cover)+sunCol*glint;
+    col+=vec3(0.8,0.86,1.)*pflash*(0.25+cover)*1.4;
     float night=1.-smoothstep(-0.12,0.04,ndl);
     col+=vec3(0.32,0.55,0.72)*cover*(0.55+0.45*dk)*night*(0.85+0.15*sin(time*0.4+fy*6.))*nightglow*(0.7+0.5*fx.w)*0.05;
     float ring=lat-1.15-0.04*sin(lon*3.+time*0.05)-0.02*sin(lon*11.-time*0.08);

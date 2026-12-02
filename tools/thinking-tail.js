@@ -108,8 +108,8 @@ function spawn(tv, c) {
   const s = S.slots[S.next]; S.newest = S.next; S.next = (S.next + 1) % 6
   Object.assign(s, { e, t: tt, on: true, end: 99 })
 }
-// The rendering chosen on the mockup (2026-12-02): storm cells, a bolt at a tool call, a ring at the answer
-const params = () => ({ tv: 1, tk: 1, av: 3 })
+// The rendering of 0.1.26: storm cells (the click's), a bolt at a tool call, a cyclone at the answer (the hover's)
+const params = () => ({ tv: 1, tk: 1, av: 1 })
 const CELLS = new Float32Array(24), CELLT = new Float32Array(6)
 
 const loop = (now) => {

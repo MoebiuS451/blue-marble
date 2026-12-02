@@ -22,7 +22,7 @@
 </style>
 <div id="panel">
 <h1>Desktop Blue Marble: Claude at work</h1>
-<div style="color:#9fb3c8">Storms build up while Claude works; a tool call strikes the newest; the answer sends a ring through the clouds.</div>
+<div style="color:#9fb3c8">Storms build up while Claude works; a tool call strikes the newest; the answer winds the clouds into a cyclone.</div>
 <label>View</label>
 <select id="seq"><option value="1">glint</option><option value="2" selected>disc</option><option value="3">quarter</option><option value="4">limb</option><option value="5">night</option><option value="6">sunrise</option></select>
 <label><input type="checkbox" id="light"> light</label>
@@ -40,7 +40,7 @@
 <script>
 // A WebGL copy of hooks/earth-shader.ts, to look at the render outside the app.
 // Query: ?shot=0..5&ph=0..1&tex=../docs/map-preview.svg&clouds=1.35&glow=1&nightglow=1&exposure=0.62
-//        px,py pointer (px); cx,cy cyclone (default the pointer); page = seconds since the click
+//        px,py pointer (px, a cyclone under it); cx,cy click storm (default the pointer); page = seconds since the click
 //        colL,colR the conversation column (shares of the width; the app reads it)
 //        light=0 dark | 1 light (the Earth veiled over a white page, as the mod); presence=0 auto | 1 100% | 2 70% | 3 50% | 4 30% | 5 -100% (negative); fade=0..1
 const Q = new URLSearchParams(location.search)
@@ -131,15 +131,23 @@ void main(){
     vec3 sunCol=mix(vec3(1.,0.5,0.28),vec3(1.,0.97,0.92),smoothstep(0.,0.35,ndl));
     float sl=time*0.0007*6.2832, cs2=cos(sl), sn2=sin(sl); vec3 nd=vec3(ne.x*cs2-ne.z*sn2,ne.y,ne.x*sn2+ne.z*cs2);
     float vl=-time*0.0004*6.2832+2.3, cs3=cos(vl), sn3=sin(vl); vec3 nv=vec3(ne.x*cs3-ne.z*sn3,ne.y,ne.x*sn3+ne.z*cs3);
-    // simulated pointer storm and cyclone at ptr (screen px), page = seconds since the click
-    float thunder=0., arms=0., eye=1.;
+    // simulated pointer cyclone at ptr (screen px) and click storm at cyc, page = seconds since the click
+    float thunder=0., arms=0., eye=1., pflash=0.;
     vec4 pg=onGlobe(ptr,ro,fwd,rc,uc,th,shift,cs,sn), cg=onGlobe(cyc,ro,fwd,rc,uc,th,shift,cs,sn);
-    if(cg.w>0.5){ vec3 pe=cg.xyz; float sd=length(ne-pe); float power=smoothstep(0.,3.,page)*(1.-smoothstep(18.,32.,page));
-      float swirl=power*exp(-(sd*sd)/0.03)*(2.5+page*0.35); vec3 ax=normalize(pe);
+    if(pg.w>0.5){ vec3 pe=pg.xyz; float sd=length(ne-pe);
+      float swirl=exp(-(sd*sd)/0.03)*3.2; vec3 ax=normalize(pe);
       float cw=cos(swirl), sw=sin(swirl); vec3 rt=ne*cw+cross(ax,ne)*sw+ax*(dot(ax,ne)*(1.-cw));
       nd=vec3(rt.x*cs2-rt.z*sn2,rt.y,rt.x*sn2+rt.z*cs2);
-      arms=power*exp(-(sd*sd)/0.05)*smoothstep(0.015,0.05,sd); eye=1.-power*(1.-smoothstep(0.01,0.03,sd)); }
-    if(pg.w>0.5){ float sd=length(ne-pg.xyz); thunder=exp(-(sd*sd)/0.004); }
+      arms=exp(-(sd*sd)/0.05)*smoothstep(0.015,0.05,sd); eye=smoothstep(0.01,0.03,sd); }
+    if(cg.w>0.5){ vec3 pe=cg.xyz; float sd=length(ne-pe); float life=smoothstep(0.,0.5,page)*(1.-smoothstep(6.,9.,page));
+      thunder=exp(-(sd*sd)/0.005)*life;
+      vec3 t1=normalize(cross(pe,vec3(0.,1.,0.001))), t2=cross(pe,t1);
+      for(int k=0;k<3;k++){ float clk=time*1.7+float(k)*0.37; float tq=floor(clk), f=clk-tq;
+        float fire=h3(vec3(tq,float(k),37.))>0.3?1.:0.;
+        vec3 spot=normalize(pe+(t1*(h3(vec3(tq,float(k),11.))-0.5)+t2*(h3(vec3(tq,float(k),23.))-0.5))*0.1);
+        float dq=length(ne-spot); float flick=(f<0.06?1.:0.)+(f>0.1&&f<0.14?0.55:0.)+(f>0.2&&f<0.22?0.3:0.);
+        pflash+=(exp(-(dq*dq)/0.00008)*1.2+exp(-(dq*dq)/0.0008)*0.18)*flick*fire*life; }
+      pflash+=exp(-max(page,0.)*4.)*exp(-(sd*sd)/0.005)*0.8; }
     // ---- Claude at work ----
     float flash=0., elve=0., wv=0., wc=0., tow=0., tsh=0.;
     for(int i=0;i<6;i++){ vec4 cl=cell[i]; if(cl.w<0.001) continue;
@@ -167,8 +175,8 @@ void main(){
       else { float r=0.04+kAge*0.75; float e=1.-smoothstep(0.05,0.4,kAge);
         elve=(exp(-((sk-r)*(sk-r))/0.00035)+exp(-(sk*sk)/0.0012)*0.6*knock)*e*(kAge<1.?1.:0.); } }
     if(ans<40.){ float sa=length(ne-ansC);
-      if(av<1.5){ float power=smoothstep(0.,3.,ans)*(1.-smoothstep(14.,24.,ans));
-        float swirl=power*exp(-(sa*sa)/0.035)*(2.8+ans*0.35); vec3 ax=normalize(vec3(ansC.x*cs2-ansC.z*sn2,ansC.y,ansC.x*sn2+ansC.z*cs2));
+      if(av<1.5){ float power=smoothstep(0.,1.2,ans)*(1.-smoothstep(4.5,9.,ans));
+        float swirl=power*exp(-(sa*sa)/0.035)*(2.8+ans*0.5); vec3 ax=normalize(vec3(ansC.x*cs2-ansC.z*sn2,ansC.y,ansC.x*sn2+ansC.z*cs2));
         float cw=cos(swirl), sw=sin(swirl); nd=nd*cw+cross(ax,nd)*sw+ax*(dot(ax,nd)*(1.-cw));
         arms=max(arms,power*exp(-(sa*sa)/0.06)*smoothstep(0.015,0.05,sa)); eye*=1.-power*(1.-smoothstep(0.01,0.03,sa)); }
       else if(av>2.5){ float r=0.08+ans*0.6; float env=(1.-smoothstep(1.8,3.6,ans))*smoothstep(0.,0.3,ans);
@@ -183,6 +191,7 @@ void main(){
     vec3 cloud=vec3(0.92,0.94,0.98)*(sunCol*diff+shade*1.5)*(1.-thunder*0.35);
     col=mix(ground,cloud,cover)+sunCol*glint;
     col*=1.-0.45*tsh*day; col+=cloud*tow*0.3*day+vec3(0.8,0.86,1.)*flash*(0.25+cover)*1.4+vec3(1.,0.22,0.16)*elve*0.9+vec3(0.85,0.92,1.)*wc*0.08;
+    col+=vec3(0.8,0.86,1.)*pflash*(0.25+cover)*1.4;
     float night=1.-smoothstep(-0.12,0.04,ndl);
     col+=vec3(0.32,0.55,0.72)*cover*(0.55+0.45*dk)*night*(0.85+0.15*sin(time*0.4+fy*6.))*nightglow*(0.7+0.5*fx.w)*0.05;
     float ring=lat-1.15-0.04*sin(lon*3.+time*0.05)-0.02*sin(lon*11.-time*0.08);
@@ -402,8 +411,8 @@ function spawn(tv, c) {
   const s = S.slots[S.next]; S.newest = S.next; S.next = (S.next + 1) % 6
   Object.assign(s, { e, t: tt, on: true, end: 99 })
 }
-// The rendering chosen on the mockup (2026-12-02): storm cells, a bolt at a tool call, a ring at the answer
-const params = () => ({ tv: 1, tk: 1, av: 3 })
+// The rendering of 0.1.26: storm cells (the click's), a bolt at a tool call, a cyclone at the answer (the hover's)
+const params = () => ({ tv: 1, tk: 1, av: 1 })
 const CELLS = new Float32Array(24), CELLT = new Float32Array(6)
 
 const loop = (now) => {
