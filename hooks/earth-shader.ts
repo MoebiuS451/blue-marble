@@ -3,11 +3,12 @@
 // with a painted ocean, a scattering atmosphere, sun glint, two cloud layers that
 // turn on their own, a faint glow in the night clouds, an aurora, the Moon, the Sun and its flare.
 // Six camera sequences play in a loop, each fading in and out of black.
-// The pointer brings storms: lightning under it, a cyclone where it clicks.
+// The pointer winds the clouds into a cyclone under it; a click raises a
+// thunderstorm there, lightning inside, that dies down over a few seconds.
 // It follows the app's mode: in light the Earth shows half veiled over a white page.
-// While Claude works, storms build up on the globe, more and more often the
-// longer it works; each tool call strikes the newest one; the answer sends a
-// ring out through the clouds.
+// While Claude works, storms build up on the globe (the click's storms), more and
+// more often the longer it works; each tool call strikes the newest one; the
+// answer winds the clouds into a cyclone (the pointer's) in the middle of them.
 import {
   abs, atan, buffer, clamp, cos, dot, dt, exp, first, floor, fract, fwidth, int, length, max, min, mix, mod,
   composer, normalize, picture, pointers, pow, scene, shader, sin, size, smoothstep, sqrt, step, table,
@@ -240,8 +241,8 @@ const cloudMap = buffer({ size: [768, 384], filter: 'linear', wrap: 'repeat' }, 
   return vec4(deck, veil, 0, 1)
 })
 
-// The last four cyclones, one a texel: where a press landed on the globe (Earth
-// frame) and when. A new press takes the oldest slot.
+// The last four click storms, one a texel: where a press landed on the globe
+// (Earth frame) and when. A new press takes the oldest slot.
 const storm: Buffer = buffer({ size: [4, 1], float: 32, filter: 'nearest' }, p => {
   const slot = floor(p.cell.x)
   const prev = vec4(storm.at(vec2(slot, 0)))
@@ -384,23 +385,40 @@ const earth = picture(px => {
     const view = max(dot(n, vec3(-rd)), 0)
     const sunCol = vec3(mix(vec3(1.0, 0.5, 0.28), vec3(1.0, 0.97, 0.92), smoothstep(0, 0.35, ndl)))
 
-    // Cyclones of the last four clicks: the real clouds wind round a clear eye, spin
-    // up over a few seconds, then unwind over half a minute. Each one turns the cloud
+    // Cyclones: the real clouds wind round a clear eye. Each one turns the cloud
     // lookup about its own axis, so neighbours wind into one another. No spiral is
     // drawn on top: the winding alone makes the storm.
     let rot = vec3(ne)
     let arms = 0
     let eye = 1
-    for (const j of [0, 1, 2, 3]) {
-      const st = vec4(storm.at(vec2(j, 0)))
-      const age = time - st.w
-      const power = smoothstep(0, 3, age) * (1 - smoothstep(18, 32, age)) * pointerOn() * (st.w > 0 ? 1 : 0)
-      const sd = length(vec3(ne - vec3(st.xyz)))
-      const swirl = power * exp(-(sd * sd) / 0.03) * (2.5 + age * 0.35)
-      const ax = vec3(normalize(vec3(st.xyz) + 0.0001))
-      rot = vec3(turn(rot, ax, swirl))
-      // The storm thickens the clouds it has wound up
+    // Under the pointer: the clouds wind up as it comes over the globe and follow it
+    for (const ptr of pointers) {
+      const live = (1 - clamp(ptr.gone, 0, 1)) * pointerOn()
+      const ph2 = surface(ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, th, c.shift), c.spin)
+      const pe = vec3(ph2.ne)
+      const power = live * ph2.hit
+      const sd = length(vec3(ne - pe))
+      rot = vec3(turn(rot, vec3(normalize(vec3(pe + 0.0001))), power * exp(-(sd * sd) / 0.03) * 3.2))
       arms = max(arms, power * exp(-(sd * sd) / 0.05) * smoothstep(0.015, 0.05, sd))
+      eye = eye * (1 - power * (1 - smoothstep(0.01, 0.03, sd)))
+    }
+    // The answer: a cyclone spins up in the middle of the storms of the turn, then
+    // unwinds over a few seconds
+    const wst = vec4(work.at(vec2(6, 0)))
+    const ansAge = wst.z
+    if (ansAge < 9) {
+      let mid = vec3(0)
+      for (const j of [0, 1, 2, 3, 4, 5]) {
+        const cw = vec4(work.at(vec2(j, 0)))
+        const born = time - cw.w - ansAge
+        mid = vec3(mid + vec3(cw.xyz) * (cw.w > 0 && born > 0 && born < 8 ? 1 : 0))
+      }
+      const has = length(mid) > 0.01 ? 1 : 0
+      const ac = vec3(normalize(vec3(mid + vec3(0, 0, 0.0001))))
+      const power = smoothstep(0, 1.2, ansAge) * (1 - smoothstep(4.5, 9, ansAge)) * has
+      const sd = length(vec3(ne - ac))
+      rot = vec3(turn(rot, ac, power * exp(-(sd * sd) / 0.035) * (2.8 + ansAge * 0.5)))
+      arms = max(arms, power * exp(-(sd * sd) / 0.06) * smoothstep(0.015, 0.05, sd))
       eye = eye * (1 - power * (1 - smoothstep(0.01, 0.03, sd)))
     }
     const cuv = vec2(uvOf(rot))
@@ -408,44 +426,51 @@ const earth = picture(px => {
     // Clouds turn on their own, apart from the ground: decks east, the veil slower, west
     const deck = cloudMap.sample(vec2(cuv.x + time * 0.0007, cuv.y)).r
     const veil = cloudMap.sample(vec2(cuv.x - time * 0.0004 + 0.37, cuv.y)).g
-    // Pointer storms: a cluster of towering cumulus under each pointer, lit from
-    // inside by a few lightning strokes at a time: soft glows that flicker twice
+    // Click storms: a cluster of towering cumulus where each of the last four clicks
+    // landed, lit from inside by a few lightning strokes at a time (soft glows that
+    // flicker twice), one wide burst at the press; gone after 6 to 9 s. The loop runs
+    // only while one lives (the same answer for every pixel).
     let thunder = 0
     let flash = 0
-    for (const ptr of pointers) {
-      const live = (1 - clamp(ptr.gone, 0, 1)) * pointerOn()
-      const ph2 = surface(ro, rayOf(ptr.at, c.fwd, c.rc, c.uc, th, c.shift), c.spin)
-      const pe = vec3(ph2.ne)
-      const dd = length(vec3(ne - pe))
-      const near = exp(-(dd * dd) / 0.005) * live * ph2.hit
+    let clickLive = 0
+    for (const j of [0, 1, 2, 3]) {
+      const st = vec4(storm.at(vec2(j, 0)))
+      clickLive = max(clickLive, st.w > 0 && time - st.w < 9 ? 1 : 0)
+    }
+    if (clickLive * pointerOn() > 0.5) {
       // Billowing tops: small round cells, packed toward the centre
       const tops = noise(vec3(ne * 70 + time * 0.04)) * 0.7 + noise(vec3(ne * 160 - time * 0.06)) * 0.3
-      thunder = max(thunder, near * smoothstep(0.3, 0.62, tops + near * 0.2))
-      const t1 = vec3(normalize(vec3(cross(pe, vec3(0.0, 1.0, 0.001)))))
-      const t2 = vec3(cross(pe, t1))
-      for (const k of [0, 1, 2]) {
-        const clk = time * 1.7 + k * 0.37
-        const tk = floor(clk)
-        const f = clk - tk
-        const fire = h3(tk, k, 37) > 0.3 ? 1 : 0
-        const spot = vec3(normalize(vec3(pe + (t1 * (h3(tk, k, 11) - 0.5) + t2 * (h3(tk, k, 23) - 0.5)) * 0.1)))
-        const dk = length(vec3(ne - spot))
-        const flick = (f < 0.06 ? 1 : 0) + (f > 0.1 && f < 0.14 ? 0.55 : 0) + (f > 0.2 && f < 0.22 ? 0.3 : 0)
-        // A small, ragged patch of cloud lit from inside, with a faint glow round it
-        const ragged = smoothstep(0.3, 0.75, noise(vec3(ne * 260 + tk * 3.1)))
-        flash = flash + (exp(-(dk * dk) / 0.00008) * (0.4 + 1.6 * ragged) + exp(-(dk * dk) / 0.0008) * 0.18) * flick * fire * live * ph2.hit
+      for (const j of [0, 1, 2, 3]) {
+        const st = vec4(storm.at(vec2(j, 0)))
+        const age = time - st.w
+        const life = (st.w > 0 ? 1 : 0) * smoothstep(0, 0.5, age) * (1 - smoothstep(6, 9, age))
+        const pe = vec3(st.xyz)
+        const dd = length(vec3(ne - pe))
+        const near = exp(-(dd * dd) / 0.005) * life
+        thunder = max(thunder, near * smoothstep(0.3, 0.62, tops + near * 0.2))
+        const t1 = vec3(normalize(vec3(cross(pe, vec3(0.0, 1.0, 0.001)))))
+        const t2 = vec3(cross(pe, t1))
+        for (const k of [0, 1, 2]) {
+          const clk = time * 1.7 + k * 0.37 + j * 0.53
+          const tk = floor(clk)
+          const f = clk - tk
+          const fire = h3(tk, k, j + 37) > 0.3 ? 1 : 0
+          const spot = vec3(normalize(vec3(pe + (t1 * (h3(tk, k, j + 11) - 0.5) + t2 * (h3(tk, k, j + 23) - 0.5)) * 0.1)))
+          const dk = length(vec3(ne - spot))
+          const flick = (f < 0.06 ? 1 : 0) + (f > 0.1 && f < 0.14 ? 0.55 : 0) + (f > 0.2 && f < 0.22 ? 0.3 : 0)
+          // A small, ragged patch of cloud lit from inside, with a faint glow round it
+          const ragged = smoothstep(0.3, 0.75, noise(vec3(ne * 260 + tk * 3.1)))
+          flash = flash + (exp(-(dk * dk) / 0.00008) * (0.4 + 1.6 * ragged) + exp(-(dk * dk) / 0.0008) * 0.18) * flick * fire * life
+        }
+        // The press: one wide burst through the storm
+        flash = flash + (st.w > 0 ? exp(-max(age, 0) * 4) : 0) * exp(-(dd * dd) / 0.005) * 0.8
       }
-      // A press: one wide burst through the storm
-      flash = flash + (ptr.down > 0.5 ? exp(-ptr.age * 4) : 0) * near * 0.8
     }
 
     // Claude at work: the storms of the turn, each a cluster of towering cumulus lit
     // from inside, building up over 1.5 s and gone after 6 to 8 s, or within 1.5 s
-    // of the answer; a tool call strikes the newest one; the answer sends a ring out
-    // from the middle of the storms, clearing the clouds behind it. The storm loop
-    // runs only while a storm lives (the same answer for every pixel).
-    const wst = vec4(work.at(vec2(6, 0)))
-    const ansAge = wst.z
+    // of the answer; a tool call strikes the newest one. The storm loop runs only
+    // while a storm lives (the same answer for every pixel).
     const knock = clamp(v.mind - 1, 0, 1)
     let alive = 0
     for (const j of [0, 1, 2, 3, 4, 5]) {
@@ -454,8 +479,6 @@ const earth = picture(px => {
     }
     let tow = 0
     let tsh = 0
-    let wv = 0
-    let wc = 0
     if (alive > 0.5) {
       const tops = noise(vec3(ne * 28 + time * 0.05)) * 0.65 + noise(vec3(ne * 64 - time * 0.07)) * 0.35
       const ragged = smoothstep(0.3, 0.75, noise(vec3(ne * 260 + floor(time * 2) * 3.1)))
@@ -496,24 +519,8 @@ const earth = picture(px => {
         flash = flash + near * knock * 0.5 * (1 - isNew)
       }
     }
-    // The answer: a ring runs out from the middle of the storms of the turn
-    if (ansAge < 4) {
-      let mid = vec3(0)
-      for (const j of [0, 1, 2, 3, 4, 5]) {
-        const cw = vec4(work.at(vec2(j, 0)))
-        const born = time - cw.w - ansAge
-        mid = vec3(mid + vec3(cw.xyz) * (cw.w > 0 && born > 0 && born < 8 ? 1 : 0))
-      }
-      const has = length(mid) > 0.01 ? 1 : 0
-      const sa = length(vec3(ne - vec3(normalize(vec3(mid + vec3(0, 0, 0.0001))))))
-      const r = 0.08 + ansAge * 0.6
-      const env = (1 - smoothstep(1.8, 3.6, ansAge)) * smoothstep(0, 0.3, ansAge) * has
-      wc = exp(-((sa - r) * (sa - r)) / 0.004) * env
-      wv = exp(-((sa - r + 0.13) * (sa - r + 0.13)) / 0.006) * env
-    }
-
     const cover0 = clamp((max(deck * (0.7 + 0.6 * fine.y), veil * 0.4) + arms * deck * 0.9 + thunder * 0.7) * eye * v.clouds, 0, 1)
-    const cover = clamp(max(cover0, tow * 0.95 * v.clouds) * (1 - 0.7 * wv) + 0.55 * wc, 0, 1)
+    const cover = clamp(max(cover0, tow * 0.95 * v.clouds), 0, 1)
 
     // Sea: sun glint and a sky reflection at grazing angles
     const H = vec3(normalize(vec3(L - rd)))
@@ -528,8 +535,8 @@ const earth = picture(px => {
     // Storm towers cast a little shade on themselves
     const cloud = vec3(cloudLit * (1 - thunder * 0.12))
     col = vec3(mix(ground, cloud, cover) + sunCol * glint)
-    // Claude's storms: sunlit tops, shade on the far side; the answer's ring a little brighter
-    col = vec3(col * (1 - 0.45 * tsh * day) + cloud * (tow * 0.3 * day + wc * 0.08))
+    // Claude's storms: sunlit tops, shade on the far side
+    col = vec3(col * (1 - 0.45 * tsh * day) + cloud * (tow * 0.3 * day))
 
     // Lightning, blue-white inside the clouds
     col = vec3(col + vec3(0.8, 0.86, 1.0) * flash * (0.25 + cover) * 1.4)

@@ -341,7 +341,7 @@ export const register: Register = (on, options) => {
   // Claude at work: the phase of the main loop's turn (0 idle, 1 thinking or
   // calling tools, 2 writing text) and a flag raised for 300 ms at each tool call,
   // at most one every 350 ms (no flashing). Only a state is sent; the shader
-  // raises the storms, times the strokes and the answer's ring from it.
+  // raises the storms, times the strokes and the answer's cyclone from it.
   let phase = 0
   let knocking = false
   let toolAt = 0
@@ -584,7 +584,7 @@ export const register: Register = (on, options) => {
       text = value === 'demo'
         ? 'Claude at work, 36 s demo: thinking from 0 s, tool calls at 6, 10, 10.6 and 16 s, writing from 21 s, the answer at 27 s, live again at 36 s.'
         : value === 'answer'
-          ? 'Claude at work: the answer (after a thinking phase, a ring runs out through the clouds).'
+          ? 'Claude at work: the answer (after a thinking phase, the clouds wind into a cyclone in the middle of the storms).'
           : `Claude at work: ${phaseForce === undefined ? 'live' : ['off', 'thinking'][phaseForce]}${value === 'tool' ? ', a tool call' : ''}.`
       $.ui.invalidate('ui.render')
       return { text }

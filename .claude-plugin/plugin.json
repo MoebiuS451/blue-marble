@@ -1,6 +1,6 @@
 {
   "name": "desktop-blue-marble",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "description": "Desktop Blue Marble: the Earth seen from orbit behind the Claude desktop app, a GPU globe with atmosphere, sun glint, clouds, a night glow, six slow camera sequences and storms while Claude works, under a glass theme that follows the app's light or dark mode (in light, the Earth half veiled over a white page). Settings by dialog or by the /desktop-blue-marble command. An indirect homage to Gaia, the PlayStation 3 Earth visualizer (2007). Land from NASA Blue Marble Next Generation (2004), coastlines from Natural Earth 1:50m, both public domain. Released 2026-12-02.",
   "author": {
     "name": "Olivier BERTHIER Msc"
@@ -169,7 +169,7 @@
     "pointer": {
       "type": "boolean",
       "title": "Pointer storms",
-      "description": "Thunderstorms and lightning follow the pointer over the globe; a click spins up a cyclone that lives about half a minute.",
+      "description": "The pointer winds the clouds into a cyclone under it; a click raises a thunderstorm, lightning inside, that dies down over a few seconds.",
       "default": true
     },
     "stars": {
@@ -181,7 +181,7 @@
     "thinking": {
       "type": "boolean",
       "title": "Claude at work",
-      "description": "While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, a ring runs out through the clouds from the middle of the storms.",
+      "description": "While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, the clouds wind into a cyclone in the middle of the storms.",
       "default": true
     }
   }

@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.1.23-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.26-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#install)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#light-and-dark)
 
@@ -22,8 +22,8 @@ English | [Français](README.fr.md)
 - **Four dark palettes and three light ones** for the conversation over the Earth, with a glass of adjustable transparency.
 - **The context gauge, an orbit ring.** A thin ring round the Earth fills as the context nears the thread's relaunch threshold (Opus ~250K, Sonnet ~200K, Haiku 70% of the window): green, amber from 60%, red past it, with a second lap and a slow pulse. Hidden on the limb sequence.
 - **Cold cache.** After an hour without a request (the prompt cache's lifetime) the whole planet turns to ice: one cold blue scale instead of its colours, or blue ink on pale paper in light. It thaws at the next request.
-- **The pointer.** A thunderstorm follows it over the globe, lightning flickering inside the clouds. A click winds up a cyclone round a clear eye, which unwinds over half a minute; up to four live at once.
-- **Claude at work.** While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, a ring runs out through the clouds from the middle of the storms.
+- **The pointer.** It winds the clouds into a cyclone round a clear eye, which follows it over the globe. A click raises a thunderstorm there, lightning flickering inside the clouds, which dies down over a few seconds; up to four live at once.
+- **Claude at work.** While Claude thinks or calls tools, storms build up on the Earth, lightning inside, more and more often the longer it works (slower while it writes); each tool call strikes the newest storm with one bright bolt. When the answer comes, the clouds wind into a cyclone in the middle of the storms, then unwind.
 
 An indirect homage to Gaia, the Earth music visualizer that Q-Games made for the PlayStation 3 (firmware 2.10, 2007), which used NASA's Blue Marble imagery. This is an independent work: no image or code from it.
 
@@ -141,9 +141,9 @@ Two ways to change them:
 | Earth presence (`presence`) | **auto**, 100, 70, 50, 30, -100 | How much of the Earth shows, as if partly see-through over the white page in light or over black in dark; the lower, the paler and greyer. auto: 100 in dark, 50 in light. A number sets it in both modes. -100: the photographic negative of the whole scene (white space, a sand-and-amber Earth, dark stars). |
 | Aurora (`aurora`) | **on**, off | Aurora round the north pole during the night sequence. |
 | Context gauge (`gauge`) | **on**, off | The orbit ring. |
-| Pointer storms (`pointer`) | **on**, off | Storms under the pointer, cyclones on click. |
+| Pointer storms (`pointer`) | **on**, off | A cyclone under the pointer, storms on click. |
 | Stars (`stars`) | **on**, off | Faint stars (the original showed none). |
-| Claude at work (`thinking`) | **on**, off | Storms while Claude works, a bolt at each tool call, a ring through the clouds at the answer. |
+| Claude at work (`thinking`) | **on**, off | Storms while Claude works, a bolt at each tool call, a cyclone at the answer. |
 
 ### Light and dark
 

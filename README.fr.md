@@ -2,7 +2,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Open Source](https://img.shields.io/badge/Open%20Source-yes-brightgreen.svg)](https://github.com/MoebiuS451/claude-desktop-blue-marble)
 [![Claude Code mod](https://img.shields.io/badge/Claude%20Code-mod-d97757.svg)](https://code.claude.com/docs/en/plugins)
-[![Version](https://img.shields.io/badge/version-0.1.23-blue.svg)](.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-0.1.26-blue.svg)](.claude-plugin/plugin.json)
 [![Claude desktop](https://img.shields.io/badge/app-Claude%20desktop-555.svg)](#installation)
 [![Light + dark](https://img.shields.io/badge/theme-light%20%2B%20dark-2b5d8a.svg)](#clair-et-sombre)
 
@@ -22,8 +22,8 @@
 - **Quatre palettes sombres et trois claires** pour la conversation au-dessus de la Terre, avec un verre de transparence réglable.
 - **La jauge de contexte, un anneau d'orbite.** Un fin anneau autour de la Terre se remplit à mesure que le contexte approche du seuil de relance du fil (Opus ~250K, Sonnet ~200K, Haiku 70 % de la fenêtre) : vert, ambre dès 60 %, rouge au-delà, avec un second tour et une pulsation lente. Masqué sur la séquence limb.
 - **Cache froid.** Après une heure sans requête (la durée de vie du cache de prompt), toute la planète gèle : une seule gamme de bleu glacé au lieu de ses couleurs, ou une encre bleue sur papier pâle en clair. Elle dégèle à la requête suivante.
-- **Le pointeur.** Un orage le suit sur le globe, avec des éclairs dans les nuages. Un clic fait naître un cyclone autour d'un œil dégagé, qui se défait en une demi-minute ; jusqu'à quatre à la fois.
-- **Claude au travail.** Pendant que Claude réfléchit ou appelle des outils, des orages se forment sur la Terre, éclairs à l'intérieur, de plus en plus souvent à mesure qu'il travaille (plus lentement quand il écrit) ; chaque appel d'outil frappe l'orage le plus récent d'un éclair vif. À la réponse, un anneau parcourt les nuages depuis le centre des orages.
+- **Le pointeur.** Il enroule les nuages en un cyclone autour d'un œil dégagé, qui le suit sur le globe. Un clic y fait naître un orage, avec des éclairs dans les nuages, qui s'apaise en quelques secondes ; jusqu'à quatre à la fois.
+- **Claude au travail.** Pendant que Claude réfléchit ou appelle des outils, des orages se forment sur la Terre, éclairs à l'intérieur, de plus en plus souvent à mesure qu'il travaille (plus lentement quand il écrit) ; chaque appel d'outil frappe l'orage le plus récent d'un éclair vif. À la réponse, les nuages s'enroulent en un cyclone au centre des orages, puis se défont.
 
 Hommage indirect à Gaia, le visualiseur musical Terre réalisé par Q-Games pour la PlayStation 3 (firmware 2.10, 2007), qui s'appuyait sur l'imagerie NASA Blue Marble. Œuvre indépendante : rien n'en est repris, ni image, ni code.
 
@@ -141,9 +141,9 @@ Deux voies :
 | Présence de la Terre (`presence`) | **auto**, 100, 70, 50, 30, -100 | Part de Terre visible, comme si elle était en partie transparente sur la page blanche en clair ou sur le noir en sombre ; plus le chiffre est bas, plus elle est pâle et grise. auto : 100 en sombre, 50 en clair. Un chiffre s'applique aux deux modes. -100 : le négatif photographique de toute la scène (espace blanc, Terre sable et ambre, étoiles sombres). |
 | Aurore (`aurora`) | **on**, off | Aurore autour du pôle Nord pendant la séquence de nuit. |
 | Jauge de contexte (`gauge`) | **on**, off | L'anneau d'orbite. |
-| Orages du pointeur (`pointer`) | **on**, off | Orages sous le pointeur, cyclones au clic. |
+| Orages du pointeur (`pointer`) | **on**, off | Un cyclone sous le pointeur, des orages au clic. |
 | Étoiles (`stars`) | **on**, off | Étoiles discrètes (l'original n'en montrait pas). |
-| Claude au travail (`thinking`) | **on**, off | Orages pendant que Claude travaille, un éclair à chaque appel d'outil, un anneau dans les nuages à la réponse. |
+| Claude au travail (`thinking`) | **on**, off | Orages pendant que Claude travaille, un éclair à chaque appel d'outil, un cyclone à la réponse. |
 
 ### Clair et sombre
 
